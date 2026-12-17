@@ -214,6 +214,7 @@
     padding: 0 16px; background: rgba(10,10,10,0.92); border-bottom: 1px solid rgba(212,175,55,0.22);
   }
   .cam-top .title { font-weight: 700; color: var(--gold-light); font-size: 15px; }
+  .cam-top-actions { display: flex; gap: 8px; }
   .cam-close {
     background: rgba(255,255,255,0.1); color: #fff; border: 0;
     padding: 7px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
@@ -225,7 +226,7 @@
   #camVideo, #camPhoto {
     width: 100%; height: 100%; object-fit: cover; display: none;
   }
-  #camVideo { transform: scaleX(-1); }
+  #camVideo.mirror { transform: scaleX(-1); }
   #camVideo.active, #camPhoto.active { display: block; }
   .cam-error {
     display: none; text-align: center; padding: 24px; color: #f3d58d; font-size: 14px; max-width: 320px;
@@ -313,7 +314,7 @@
     <div>
       <div class="badge"><span></span> 专业补光与全能摄影 APP</div>
       <h1>把专业影棚光<br><span class="gold-text">装进你的口袋</span></h1>
-      <p>闪光自拍集成智能双色温屏幕补光、人像滤镜算法与前置相机拍摄，让每一次抬手自拍都拥有杂志级黑金光影质感。</p>
+      <p>闪光自拍集成智能双色温屏幕补光、人像滤镜算法与前后置相机拍摄，让每一次抬手自拍都拥有杂志级黑金光影质感。</p>
       <div class="cta-group">
         <button class="btn-primary" onclick="openLight()">开启全屏补光</button>
         <button class="btn-ghost" onclick="openCamera()">打开相机拍摄</button>
@@ -330,7 +331,7 @@
           <div class="ring-light" id="ringLight"></div>
           <div class="screen-bottom">
             <strong>屏幕补光已就绪</strong>
-            选择下方光线颜色与亮度，或直接打开前置相机拍摄
+            选择下方光线颜色与亮度，或直接打开前置/后置相机拍摄
           </div>
         </div>
       </div>
@@ -368,7 +369,7 @@
 
       <div class="studio-actions">
         <button class="btn-primary" onclick="openLight()">开启全屏补光</button>
-        <button class="btn-ghost" onclick="openCamera()">打开前置相机</button>
+        <button class="btn-ghost" onclick="openCamera()">打开相机</button>
       </div>
     </div>
   </section>
@@ -386,8 +387,8 @@
       </div>
       <div class="card" onclick="openCamera()">
         <div class="card-icon">◈</div>
-        <h3>影棚级前置拍摄</h3>
-        <p>直接调起手机前置镜头，实时预览、滤镜渲染与一键拍照保存。</p>
+        <h3>前后置自由拍摄</h3>
+        <p>支持一键切换前置自拍与后置拍摄，实时预览、滤镜渲染与拍照保存。</p>
       </div>
       <div class="card" onclick="showToast('夜景算法已内置实时预览，可在相机中体验')">
         <div class="card-icon">◉</div>
@@ -415,8 +416,8 @@
   <section id="download" class="container">
     <div class="cta-banner">
       <h2>准备好拍出你的<span class="gold-text">高光时刻</span>了吗？</h2>
-      <p>无需安装，直接在浏览器开启全屏补光或前置相机拍摄。</p>
-      <button class="btn-primary" onclick="openCamera()">立即开始自拍</button>
+      <p>无需安装，直接在浏览器开启全屏补光或前后置相机拍摄。</p>
+      <button class="btn-primary" onclick="openCamera()">立即开始拍摄</button>
     </div>
   </section>
 </main>
@@ -436,7 +437,10 @@
 <div id="cameraModal">
   <div class="cam-top">
     <span class="title">📷 闪光自拍相机</span>
-    <button class="cam-close" onclick="closeCamera()">关闭 ✕</button>
+    <div class="cam-top-actions">
+      <button class="cam-close" onclick="switchCamera()">切换镜头</button>
+      <button class="cam-close" onclick="closeCamera()">关闭 ✕</button>
+    </div>
   </div>
   <div class="cam-stage">
     <video id="camVideo" autoplay playsinline muted></video>
@@ -469,6 +473,7 @@
     level: 85,
     filterKey: 'none',
     filterCSS: 'none',
+    facingMode: 'user',
     stream: null,
     photoBlob: null,
     photoFile: null,
@@ -589,6 +594,9 @@
     errBox.style.display = 'none';
     video.classList.add('active');
 
+    video.classList.toggle('mirror', state.facingMode === 'user');
+    video.style.filter = state.filterCSS;
+
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error('当前浏览器不支持摄像头调用');
@@ -597,7 +605,11 @@
         state.stream.getTracks().forEach(t => t.stop());
       }
       state.stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1440 } },
+        video: {
+          facingMode: { ideal: state.facingMode },
+          width: { ideal: 1080 },
+          height: { ideal: 1440 }
+        },
         audio: false
       });
       video.srcObject = state.stream;
@@ -608,6 +620,12 @@
       errBox.style.display = 'block';
       errBox.innerHTML = '无法打开摄像头<br><small>请确认已允许浏览器摄像头权限，或使用系统浏览器打开本站（HTTPS 已开启）。</small>';
     }
+  }
+
+  async function switchCamera() {
+    state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+    showToast(state.facingMode === 'user' ? '已切换：前置自拍' : '已切换：后置拍摄');
+    await openCamera();
   }
 
   function selectFilter(key, btn) {
@@ -635,11 +653,9 @@
       0.213 + cosA * 0.787 - sinA * 0.213,
       0.715 - cosA * 0.715 - sinA * 0.715,
       0.072 - cosA * 0.072 + sinA * 0.928,
-
       0.213 - cosA * 0.213 + sinA * 0.143,
       0.715 + cosA * 0.285 + sinA * 0.140,
       0.072 - cosA * 0.072 - sinA * 0.283,
-
       0.213 - cosA * 0.213 - sinA * 0.787,
       0.715 - cosA * 0.715 + sinA * 0.715,
       0.072 + cosA * 0.928 + sinA * 0.072
@@ -659,9 +675,7 @@
         const nr = hm[0] * r + hm[1] * g + hm[2] * b;
         const ng = hm[3] * r + hm[4] * g + hm[5] * b;
         const nb = hm[6] * r + hm[7] * g + hm[8] * b;
-        r = nr;
-        g = ng;
-        b = nb;
+        r = nr; g = ng; b = nb;
       }
 
       if (sat !== 1) {
@@ -680,11 +694,7 @@
         b = b * (1 - sep) + sb * sep;
       }
 
-      if (br !== 1) {
-        r *= br;
-        g *= br;
-        b *= br;
-      }
+      if (br !== 1) { r *= br; g *= br; b *= br; }
 
       if (ct !== 1) {
         r = (r - 128) * ct + 128;
@@ -740,12 +750,13 @@
     const ctx = canvas.getContext('2d');
 
     ctx.save();
-    ctx.translate(canvas.width, 0);
-    ctx.scale(-1, 1);
+    if (state.facingMode === 'user') {
+      ctx.translate(canvas.width, 0);
+      ctx.scale(-1, 1);
+    }
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     ctx.restore();
 
-    // 将当前滤镜直接应用到画布像素，确保保存的照片保留滤镜效果
     applyCanvasFilter(ctx, canvas.width, canvas.height, state.filterKey);
 
     canvas.toBlob((blob) => {
@@ -782,7 +793,6 @@
 
     const file = state.photoFile;
 
-    // 优先使用 Web Share API 分享文件（安卓 Chrome 等支持）
     if (navigator.share && navigator.canShare) {
       try {
         if (navigator.canShare({ files: [file] })) {
@@ -795,14 +805,10 @@
           return;
         }
       } catch (err) {
-        if (err && err.name === 'AbortError') {
-          return; // 用户主动取消分享
-        }
-        // 其他错误继续走下载备用方案
+        if (err && err.name === 'AbortError') return;
       }
     }
 
-    // 备用方案：通过 Blob URL 普通下载
     try {
       const a = document.createElement('a');
       a.href = state.photoObjectURL;
@@ -838,6 +844,7 @@
 
     state.lightInCam = false;
     document.getElementById('toggleLightBtn').textContent = '开补光';
+    modal.style.background = '#050505';
     document.body.style.background = '';
     revokePhotoURL();
   }
