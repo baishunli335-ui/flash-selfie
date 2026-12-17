@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>闪光自拍 · 专业补光与全能摄影 APP</title>
+<style>
+  :root {
+    --bg: #070707;
+    --bg-card: rgba(22, 22, 22, 0.78);
+    --gold: #d4af37;
+    --gold-light: #f7e08b;
+    --gold-deep: #9a7420;
+    --text: #f5f5f5;
+    --muted: #a3a3a3;
+    --border: rgba(212, 175, 55, 0.28);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    line-height: 1.6;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 20% 10%, rgba(212,175,55,0.16), transparent 35%),
+      radial-gradient(circle at 85% 30%, rgba(247,224,139,0.08), transparent 30%),
+      radial-gradient(circle at 50% 95%, rgba(154,116,32,0.12), transparent 40%);
+    pointer-events: none;
+    z-index: -1;
+  }
+  .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+
+  /* 顶部导航 */
+  header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(16px);
+    background: rgba(7,7,7,0.75);
+    border-bottom: 1px solid rgba(212,175,55,0.14);
+  }
+  .nav {
+    height: 68px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; letter-spacing: 1px; font-size: 18px;
+  }
+  .logo-icon {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6c7, var(--gold) 55%, var(--gold-deep));
+    box-shadow: 0 0 20px rgba(212,175,55,0.6);
+  }
+  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links a { color: var(--muted); text-decoration: none; transition: .25s; }
+  .nav-links a:hover { color: var(--gold-light); }
+  .nav-btn {
+    padding: 9px 20px; border-radius: 999px;
+    border: 1px solid var(--gold);
+    color: var(--gold-light); text-decoration: none; font-size: 13px; font-weight: 600;
+    transition: .25s;
+  }
+  .nav-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 22px rgba(212,175,55,0.45); }
+
+  /* 首屏 */
+  .hero {
+    padding: 86px 0 72px;
+    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(212,175,55,0.08);
+    color: var(--gold-light); font-size: 12px; letter-spacing: 1px;
+    margin-bottom: 22px;
+  }
+  .badge span {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light);
+    box-shadow: 0 0 10px var(--gold-light);
+  }
+  h1 {
+    font-size: clamp(38px, 6vw, 62px);
+    line-height: 1.12; font-weight: 900; letter-spacing: -1px;
+    margin-bottom: 20px;
+  }
+  .gold-text {
+    background: linear-gradient(120deg, #fff3bd 0%, var(--gold) 45%, #b88a22 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .hero p {
+    color: var(--muted); font-size: 16px; max-width: 480px; margin-bottom: 34px;
+  }
+  .cta-group { display: flex; gap: 14px; flex-wrap: wrap; }
+  .btn-primary {
+    padding: 15px 32px; border-radius: 999px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, #f7e08b, var(--gold) 55%, #a67c1d);
+    color: #0a0a0a; font-weight: 800; font-size: 15px;
+    box-shadow: 0 10px 34px rgba(212,175,55,0.35);
+    transition: .25s;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(212,175,55,0.55); }
+  .btn-ghost {
+    padding: 15px 30px; border-radius: 999px; cursor: pointer;
+    background: transparent; color: var(--text);
+    border: 1px solid rgba(255,255,255,0.18);
+    font-weight: 600; font-size: 15px; transition: .25s;
+  }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold-light); }
+
+  /* 手机补光模拟器 */
+  .phone-wrap { display: flex; justify-content: center; position: relative; }
+  .phone-glow {
+    position: absolute; width: 300px; height: 300px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(212,175,55,0.34), transparent 68%);
+    filter: blur(22px); top: 50%; left: 50%; transform: translate(-50%, -50%);
+  }
+  .phone {
+    position: relative; width: 268px; height: 536px; border-radius: 42px;
+    background: linear-gradient(160deg, #262626, #090909 65%);
+    border: 2px solid rgba(212,175,55,0.5);
+    box-shadow: 0 30px 70px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.12);
+    padding: 14px; display: flex; flex-direction: column;
+  }
+  .screen {
+    flex: 1; border-radius: 30px; overflow: hidden; position: relative;
+    background: radial-gradient(circle at 50% 36%, #3a2e14, #0b0b0b 72%);
+    display: flex; flex-direction: column; justify-content: space-between; padding: 18px;
+  }
+  .ring-light {
+    width: 122px; height: 122px; border-radius: 50%; margin: 24px auto 0;
+    border: 5px solid rgba(247,224,139,0.85);
+    box-shadow: 0 0 26px rgba(247,224,139,0.65), inset 0 0 18px rgba(247,224,139,0.45);
+    display: flex; align-items: center; justify-content: center;
+    animation: pulse 3s ease-in-out infinite;
+  }
+  .ring-light::after {
+    content: ""; width: 74px; height: 74px; border-radius: 50%;
+    border: 1px dashed rgba(255,255,255,0.35);
+  }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 22px rgba(247,224,139,0.5), inset 0 0 14px rgba(247,224,139,0.35); }
+    50% { box-shadow: 0 0 42px rgba(247,224,139,0.9), inset 0 0 24px rgba(247,224,139,0.65); }
+  }
+  .screen-top {
+    display: flex; justify-content: space-between; font-size: 11px; color: var(--gold-light);
+  }
+  .screen-bottom {
+    background: rgba(0,0,0,0.55); border: 1px solid rgba(212,175,55,0.28);
+    border-radius: 16px; padding: 10px 12px; font-size: 11px; color: #ddd;
+  }
+  .screen-bottom strong { color: var(--gold-light); display: block; margin-bottom: 3px; }
+
+  /* 功能卖点 */
+  .section { padding: 76px 0; }
+  .section-title { text-align: center; margin-bottom: 46px; }
+  .section-title h2 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 10px; }
+  .section-title p { color: var(--muted); font-size: 15px; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px 24px;
+    transition: .3s; position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    opacity: 0.45;
+  }
+  .card:hover {
+    transform: translateY(-5px);
+    border-color: rgba(247,224,139,0.65);
+    box-shadow: 0 16px 36px rgba(0,0,0,0.55), 0 0 24px rgba(212,175,55,0.12);
+  }
+  .card-icon {
+    width: 44px; height: 44px; border-radius: 12px; margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(212,175,55,0.12); border: 1px solid var(--border);
+    color: var(--gold-light); font-size: 20px; font-weight: 800;
+  }
+  .card h3 { font-size: 18px; margin-bottom: 10px; color: var(--gold-light); }
+  .card p { color: var(--muted); font-size: 14px; }
+
+  /* 底部下载横幅 */
+  .cta-banner {
+    margin: 40px 0 80px;
+    padding: 52px 32px; text-align: center; border-radius: 26px;
+    background: linear-gradient(145deg, rgba(212,175,55,0.16), rgba(15,15,15,0.9) 60%);
+    border: 1px solid rgba(212,175,55,0.38);
+  }
+  .cta-banner h2 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 12px; }
+  .cta-banner p { color: var(--muted); margin-bottom: 26px; font-size: 15px; }
+
+  footer {
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding: 26px 0; text-align: center; color: #777; font-size: 13px;
+  }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 48px; text-align: center; }
+    .hero p { margin-left: auto; margin-right: auto; }
+    .cta-group { justify-content: center; }
+    .nav-links { display: none; }
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="container nav">
+    <div class="logo">
+      <div class="logo-icon"></div>
+      <span>闪光自拍 <span class="gold-text">FLASH</span></span>
+    </div>
+    <nav class="nav-links">
+      <a href="#features">核心功能</a>
+      <a href="#lighting">光影引擎</a>
+      <a href="#download">立即下载</a>
+    </nav>
+    <a class="nav-btn" href="#download">获取 APP</a>
+  </div>
+</header>
+
+<main>
+  <section class="container hero">
+    <div>
+      <div class="badge"><span></span> 专业补光与全能摄影 APP</div>
+      <h1>把专业影棚光<br><span class="gold-text">装进你的口袋</span></h1>
+      <p>闪光自拍集成智能双色温补光、人像美颜算法与全场景夜景摄影，让每一次抬手自拍都拥有杂志级黑金光影质感。</p>
+      <div class="cta-group">
+        <button class="btn-primary" onclick="document.getElementById('download').scrollIntoView()">立即体验</button>
+        <button class="btn-ghost" onclick="document.getElementById('features').scrollIntoView()">探索功能</button>
+      </div>
+    </div>
+    <div class="phone-wrap">
+      <div class="phone-glow"></div>
+      <div class="phone">
+        <div class="screen">
+          <div class="screen-top">
+            <span>PRO FLASH</span>
+            <span>3200K-6500K</span>
+          </div>
+          <div class="ring-light"></div>
+          <div class="screen-bottom">
+            <strong>AI 智能补光已开启</strong>
+            自动识别环境光 · 自然冷白 / 暖金人像 / 夜景清晰
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="container section">
+    <div class="section-title">
+      <h2>不只是补光，更是<span class="gold-text">全能摄影系统</span></h2>
+      <p>为暗光自拍、人像特写与短视频创作打造的全套专业能力</p>
+    </div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-icon">✦</div>
+        <h3>智能双色温补光</h3>
+        <p>根据环境光线自动调节亮度与冷暖色温，告别脸部暗沉与偏色。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">◈</div>
+        <h3>影棚级人像算法</h3>
+        <p>自然肤质优化与立体轮廓塑光，保留真实细节，拍出高定大片感。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">◉</div>
+        <h3>全焦段夜景摄影</h3>
+        <p>多帧降噪与高光压制，夜晚、酒吧、室内暗光也能稳定出片。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">◇</div>
+        <h3>专业参数控制</h3>
+        <p>支持曝光、色温、光比与滤镜调节，满足进阶创作者的精准需求。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">❖</div>
+        <h3>一键成片模板</h3>
+        <p>黑金质感、冷调街拍、清透日系等多种影棚预设，随手拍即刻分享。</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">★</div>
+        <h3>轻薄无干扰体验</h3>
+        <p>极速启动相机与快捷补光控制，不错过每一个精彩瞬间。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="download" class="container">
+    <div class="cta-banner">
+      <h2>准备好拍出你的<span class="gold-text">高光时刻</span>了吗？</h2>
+      <p>闪光自拍 · 专业补光与全能摄影 APP，现已开放体验。</p>
+      <button class="btn-primary" onclick="alert('即将上线，敬请期待！')">立即加入体验</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  © 2025 Flash Selfie · 闪光自拍 · 专业补光与全能摄影
+</footer>
+
+</body>
+</html>
