@@ -239,13 +239,21 @@
     background: #191919; color: #ccc; border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
   }
   .chip.active { background: rgba(212,175,55,0.22); color: var(--gold-light); border-color: var(--gold); }
+
+  .save-hint {
+    display: none; padding: 8px 14px; font-size: 12px; line-height: 1.5;
+    color: #d9c68f; background: rgba(212,175,55,0.10);
+    border-top: 1px solid rgba(212,175,55,0.18);
+    text-align: center;
+  }
+
   .cam-bottom {
     height: 86px; display: flex; align-items: center; justify-content: space-around;
     background: #080808; border-top: 1px solid rgba(212,175,55,0.16);
   }
   .cam-side-btn {
     background: rgba(255,255,255,0.08); color: #f3e7c4; border: 1px solid rgba(212,175,55,0.28);
-    padding: 10px 14px; border-radius: 14px; font-size: 13px; cursor: pointer; min-width: 82px;
+    padding: 10px 14px; border-radius: 14px; font-size: 13px; cursor: pointer; min-width: 78px;
   }
   .shutter {
     width: 68px; height: 68px; border-radius: 50%; cursor: pointer;
@@ -254,10 +262,12 @@
   }
   .shutter:active { transform: scale(0.92); }
   .save-link {
-    display: none; text-decoration: none; text-align: center;
-    background: linear-gradient(135deg, #f7e08b, var(--gold)); color: #111;
+    display: none; text-decoration: none; text-align: center; cursor: pointer;
+    background: linear-gradient(135deg, #f7e08b, var(--gold)); color: #111; border: 0;
     font-weight: 700; padding: 11px 16px; border-radius: 14px; font-size: 13px;
+    box-shadow: 0 6px 18px rgba(212,175,55,0.28);
   }
+  .save-link:active { transform: scale(0.96); }
 
   #toast {
     position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
@@ -266,6 +276,7 @@
     border-radius: 999px; font-size: 13.5px; z-index: 130;
     opacity: 0; pointer-events: none; transition: .25s; white-space: nowrap;
     box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+    max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -439,10 +450,13 @@
     <button class="chip" data-filter="gold" onclick="selectFilter('gold', this)">黑金氛围</button>
     <button class="chip" data-filter="pink" onclick="selectFilter('pink', this)">柔粉人像</button>
   </div>
+  <div id="saveHint" class="save-hint">
+    网页受浏览器安全限制，无法保证静默直接写入系统相册：点击「保存到手机」将优先调起系统分享（可选择相册/微信）；若浏览器不支持分享，会自动下载，也可长按照片保存。
+  </div>
   <div class="cam-bottom">
     <button class="cam-side-btn" id="retakeBtn" style="display:none" onclick="retakePhoto()">重拍</button>
     <button class="shutter" id="shutterBtn" onclick="takePhoto()" aria-label="拍照"></button>
-    <a class="save-link" id="saveLink" download="flash-selfie.jpg">保存照片</a>
+    <button class="save-link" id="saveBtn" onclick="saveToPhone()">保存到手机</button>
     <button class="cam-side-btn" id="toggleLightBtn" onclick="toggleLightInCam()">开补光</button>
   </div>
 </div>
@@ -453,9 +467,12 @@
   const state = {
     color: '#fff5e6',
     level: 85,
+    filterKey: 'none',
     filterCSS: 'none',
     stream: null,
-    photoURL: '',
+    photoBlob: null,
+    photoFile: null,
+    photoObjectURL: '',
     lightInCam: false
   };
 
@@ -467,12 +484,20 @@
     pink: 'brightness(1.06) saturate(1.08) hue-rotate(8deg)'
   };
 
+  const filterParams = {
+    none: null,
+    cool: { brightness: 1.08, contrast: 1.04, saturation: 0.94, sepia: 0, hue: -6 },
+    warm: { brightness: 1.05, contrast: 1.0, saturation: 1.12, sepia: 0.12, hue: 0 },
+    gold: { brightness: 1.03, contrast: 1.10, saturation: 1.24, sepia: 0.24, hue: 0 },
+    pink: { brightness: 1.06, contrast: 1.0, saturation: 1.08, sepia: 0, hue: 8 }
+  };
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+    window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
   }
 
   function selectColor(c, btn) {
@@ -531,9 +556,17 @@
     overlay.style.display = 'flex';
     updatePreview();
   }
+
   function closeLight() {
     document.getElementById('lightOverlay').style.display = 'none';
     state.lightInCam = false;
+  }
+
+  function revokePhotoURL() {
+    if (state.photoObjectURL) {
+      URL.revokeObjectURL(state.photoObjectURL);
+      state.photoObjectURL = '';
+    }
   }
 
   async function openCamera() {
@@ -541,14 +574,16 @@
     const video = document.getElementById('camVideo');
     const photo = document.getElementById('camPhoto');
     const errBox = document.getElementById('camError');
-    const saveLink = document.getElementById('saveLink');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveHint = document.getElementById('saveHint');
     const retakeBtn = document.getElementById('retakeBtn');
     const shutterBtn = document.getElementById('shutterBtn');
 
     modal.style.display = 'flex';
     photo.classList.remove('active');
     photo.style.display = 'none';
-    saveLink.style.display = 'none';
+    saveBtn.style.display = 'none';
+    saveHint.style.display = 'none';
     retakeBtn.style.display = 'none';
     shutterBtn.style.display = 'inline-block';
     errBox.style.display = 'none';
@@ -576,6 +611,7 @@
   }
 
   function selectFilter(key, btn) {
+    state.filterKey = key;
     state.filterCSS = filterMap[key] || 'none';
     document.querySelectorAll('#camFilters .chip').forEach(c => c.classList.remove('active'));
     if (btn) btn.classList.add('active');
@@ -583,17 +619,121 @@
     if (video) video.style.filter = state.filterCSS;
   }
 
-  function takePhoto() {
+  function applyCanvasFilter(ctx, w, h, key) {
+    const p = filterParams[key];
+    if (!p) return;
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    const rad = (p.hue || 0) * Math.PI / 180;
+    const cosA = Math.cos(rad);
+    const sinA = Math.sin(rad);
+    const hasHue = Math.abs(p.hue || 0) > 0.001;
+
+    const hm = [
+      0.213 + cosA * 0.787 - sinA * 0.213,
+      0.715 - cosA * 0.715 - sinA * 0.715,
+      0.072 - cosA * 0.072 + sinA * 0.928,
+
+      0.213 - cosA * 0.213 + sinA * 0.143,
+      0.715 + cosA * 0.285 + sinA * 0.140,
+      0.072 - cosA * 0.072 - sinA * 0.283,
+
+      0.213 - cosA * 0.213 - sinA * 0.787,
+      0.715 - cosA * 0.715 + sinA * 0.715,
+      0.072 + cosA * 0.928 + sinA * 0.072
+    ];
+
+    const br = p.brightness ?? 1;
+    const ct = p.contrast ?? 1;
+    const sat = p.saturation ?? 1;
+    const sep = p.sepia ?? 0;
+
+    for (let i = 0; i < data.length; i += 4) {
+      let r = data[i];
+      let g = data[i + 1];
+      let b = data[i + 2];
+
+      if (hasHue) {
+        const nr = hm[0] * r + hm[1] * g + hm[2] * b;
+        const ng = hm[3] * r + hm[4] * g + hm[5] * b;
+        const nb = hm[6] * r + hm[7] * g + hm[8] * b;
+        r = nr;
+        g = ng;
+        b = nb;
+      }
+
+      if (sat !== 1) {
+        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = luma + (r - luma) * sat;
+        g = luma + (g - luma) * sat;
+        b = luma + (b - luma) * sat;
+      }
+
+      if (sep > 0) {
+        const sr = 0.393 * r + 0.769 * g + 0.189 * b;
+        const sg = 0.349 * r + 0.686 * g + 0.168 * b;
+        const sb = 0.272 * r + 0.534 * g + 0.131 * b;
+        r = r * (1 - sep) + sr * sep;
+        g = g * (1 - sep) + sg * sep;
+        b = b * (1 - sep) + sb * sep;
+      }
+
+      if (br !== 1) {
+        r *= br;
+        g *= br;
+        b *= br;
+      }
+
+      if (ct !== 1) {
+        r = (r - 128) * ct + 128;
+        g = (g - 128) * ct + 128;
+        b = (b - 128) * ct + 128;
+      }
+
+      data[i] = r < 0 ? 0 : r > 255 ? 255 : r;
+      data[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+      data[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  function setCapturedPhoto(blob) {
     const video = document.getElementById('camVideo');
     const photo = document.getElementById('camPhoto');
-    const saveLink = document.getElementById('saveLink');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveHint = document.getElementById('saveHint');
     const retakeBtn = document.getElementById('retakeBtn');
     const shutterBtn = document.getElementById('shutterBtn');
 
-    if (!video.videoWidth) {
+    revokePhotoURL();
+
+    state.photoBlob = blob;
+    const filename = 'flash-selfie-' + Date.now() + '.jpg';
+    state.photoFile = new File([blob], filename, { type: 'image/jpeg' });
+    state.photoObjectURL = URL.createObjectURL(blob);
+
+    photo.src = state.photoObjectURL;
+    video.classList.remove('active');
+    photo.classList.add('active');
+    photo.style.display = 'block';
+
+    saveBtn.style.display = 'inline-block';
+    saveHint.style.display = 'block';
+    retakeBtn.style.display = 'inline-block';
+    shutterBtn.style.display = 'none';
+  }
+
+  function takePhoto() {
+    const video = document.getElementById('camVideo');
+
+    if (!video.videoWidth || !video.videoHeight) {
       showToast('摄像头画面尚未就绪，请稍候');
       return;
     }
+
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -602,49 +742,104 @@
     ctx.save();
     ctx.translate(canvas.width, 0);
     ctx.scale(-1, 1);
-    if ('filter' in ctx) ctx.filter = state.filterCSS;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
     ctx.restore();
 
-    state.photoURL = canvas.toDataURL('image/jpeg', 0.92);
-    photo.src = state.photoURL;
-    video.classList.remove('active');
-    photo.classList.add('active');
-    photo.style.display = 'block';
+    // 将当前滤镜直接应用到画布像素，确保保存的照片保留滤镜效果
+    applyCanvasFilter(ctx, canvas.width, canvas.height, state.filterKey);
 
-    saveLink.href = state.photoURL;
-    saveLink.style.display = 'inline-block';
-    retakeBtn.style.display = 'inline-block';
-    shutterBtn.style.display = 'none';
+    canvas.toBlob((blob) => {
+      if (!blob) {
+        showToast('照片生成失败，请重试');
+        return;
+      }
+      setCapturedPhoto(blob);
+    }, 'image/jpeg', 0.92);
   }
 
   function retakePhoto() {
     const video = document.getElementById('camVideo');
     const photo = document.getElementById('camPhoto');
-    const saveLink = document.getElementById('saveLink');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveHint = document.getElementById('saveHint');
     const retakeBtn = document.getElementById('retakeBtn');
     const shutterBtn = document.getElementById('shutterBtn');
 
     photo.style.display = 'none';
     photo.classList.remove('active');
     video.classList.add('active');
-    saveLink.style.display = 'none';
+    saveBtn.style.display = 'none';
+    saveHint.style.display = 'none';
     retakeBtn.style.display = 'none';
     shutterBtn.style.display = 'inline-block';
+  }
+
+  async function saveToPhone() {
+    if (!state.photoBlob || !state.photoFile) {
+      showToast('请先拍摄照片');
+      return;
+    }
+
+    const file = state.photoFile;
+
+    // 优先使用 Web Share API 分享文件（安卓 Chrome 等支持）
+    if (navigator.share && navigator.canShare) {
+      try {
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: '闪光自拍',
+            text: '我的闪光自拍'
+          });
+          showToast('已调起系统分享，可选择保存到相册或发送给朋友');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          return; // 用户主动取消分享
+        }
+        // 其他错误继续走下载备用方案
+      }
+    }
+
+    // 备用方案：通过 Blob URL 普通下载
+    try {
+      const a = document.createElement('a');
+      a.href = state.photoObjectURL;
+      a.download = state.photoFile.name || 'flash-selfie.jpg';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      showToast('浏览器不支持文件分享，已开始下载；也可长按照片保存');
+    } catch (err) {
+      showToast('当前浏览器限制下载，请长按画面中的照片保存');
+    }
   }
 
   function closeCamera() {
     const modal = document.getElementById('cameraModal');
     const video = document.getElementById('camVideo');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveHint = document.getElementById('saveHint');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shutterBtn = document.getElementById('shutterBtn');
+
     modal.style.display = 'none';
     if (state.stream) {
       state.stream.getTracks().forEach(t => t.stop());
       state.stream = null;
     }
     video.srcObject = null;
+
+    saveBtn.style.display = 'none';
+    saveHint.style.display = 'none';
+    retakeBtn.style.display = 'none';
+    shutterBtn.style.display = 'inline-block';
+
     state.lightInCam = false;
     document.getElementById('toggleLightBtn').textContent = '开补光';
     document.body.style.background = '';
+    revokePhotoURL();
   }
 
   function toggleLightInCam() {
