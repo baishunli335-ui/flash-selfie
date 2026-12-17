@@ -2,20 +2,22 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>闪光自拍 · 专业补光与全能摄影 APP</title>
 <style>
   :root {
     --bg: #070707;
-    --bg-card: rgba(22, 22, 22, 0.78);
+    --bg-card: rgba(22, 22, 22, 0.82);
     --gold: #d4af37;
     --gold-light: #f7e08b;
     --gold-deep: #9a7420;
     --text: #f5f5f5;
     --muted: #a3a3a3;
-    --border: rgba(212, 175, 55, 0.28);
+    --border: rgba(212, 175, 55, 0.3);
+    --light-color: #fff5e6;
+    --light-level: 0.85;
   }
-  * { margin: 0; padding: 0; box-sizing: border-box; }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
@@ -35,181 +37,246 @@
     pointer-events: none;
     z-index: -1;
   }
-  .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 22px; }
+  .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
-  /* 顶部导航 */
   header {
-    position: sticky; top: 0; z-index: 50;
+    position: sticky; top: 0; z-index: 40;
     backdrop-filter: blur(16px);
-    background: rgba(7,7,7,0.75);
-    border-bottom: 1px solid rgba(212,175,55,0.14);
+    -webkit-backdrop-filter: blur(16px);
+    background: rgba(7,7,7,0.78);
+    border-bottom: 1px solid rgba(212,175,55,0.15);
   }
-  .nav {
-    height: 68px; display: flex; align-items: center; justify-content: space-between;
-  }
-  .logo {
-    display: flex; align-items: center; gap: 10px;
-    font-weight: 800; letter-spacing: 1px; font-size: 18px;
-  }
+  .nav { height: 64px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 1px; font-size: 17px; }
   .logo-icon {
-    width: 32px; height: 32px; border-radius: 50%;
+    width: 30px; height: 30px; border-radius: 50%;
     background: radial-gradient(circle at 35% 30%, #fff6c7, var(--gold) 55%, var(--gold-deep));
-    box-shadow: 0 0 20px rgba(212,175,55,0.6);
+    box-shadow: 0 0 18px rgba(212,175,55,0.65);
   }
-  .nav-links { display: flex; gap: 26px; font-size: 14px; }
+  .nav-links { display: flex; gap: 24px; font-size: 14px; }
   .nav-links a { color: var(--muted); text-decoration: none; transition: .25s; }
   .nav-links a:hover { color: var(--gold-light); }
   .nav-btn {
-    padding: 9px 20px; border-radius: 999px;
-    border: 1px solid var(--gold);
+    padding: 8px 18px; border-radius: 999px;
+    border: 1px solid var(--gold); background: transparent;
     color: var(--gold-light); text-decoration: none; font-size: 13px; font-weight: 600;
-    transition: .25s;
+    cursor: pointer; transition: .25s;
   }
-  .nav-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 22px rgba(212,175,55,0.45); }
+  .nav-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 20px rgba(212,175,55,0.45); }
 
-  /* 首屏 */
-  .hero {
-    padding: 86px 0 72px;
-    display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center;
-  }
+  .hero { padding: 70px 0 56px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 44px; align-items: center; }
   .badge {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 6px 14px; border-radius: 999px;
-    border: 1px solid var(--border);
-    background: rgba(212,175,55,0.08);
-    color: var(--gold-light); font-size: 12px; letter-spacing: 1px;
-    margin-bottom: 22px;
+    border: 1px solid var(--border); background: rgba(212,175,55,0.08);
+    color: var(--gold-light); font-size: 12px; letter-spacing: 1px; margin-bottom: 18px;
   }
-  .badge span {
-    width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light);
-    box-shadow: 0 0 10px var(--gold-light);
-  }
-  h1 {
-    font-size: clamp(38px, 6vw, 62px);
-    line-height: 1.12; font-weight: 900; letter-spacing: -1px;
-    margin-bottom: 20px;
-  }
+  .badge span { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); box-shadow: 0 0 10px var(--gold-light); }
+  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.14; font-weight: 900; letter-spacing: -1px; margin-bottom: 18px; }
   .gold-text {
     background: linear-gradient(120deg, #fff3bd 0%, var(--gold) 45%, #b88a22 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .hero p {
-    color: var(--muted); font-size: 16px; max-width: 480px; margin-bottom: 34px;
-  }
-  .cta-group { display: flex; gap: 14px; flex-wrap: wrap; }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 480px; margin-bottom: 28px; }
+  .cta-group { display: flex; gap: 12px; flex-wrap: wrap; }
   .btn-primary {
-    padding: 15px 32px; border-radius: 999px; border: none; cursor: pointer;
+    padding: 14px 28px; border-radius: 999px; border: none; cursor: pointer;
     background: linear-gradient(135deg, #f7e08b, var(--gold) 55%, #a67c1d);
     color: #0a0a0a; font-weight: 800; font-size: 15px;
-    box-shadow: 0 10px 34px rgba(212,175,55,0.35);
-    transition: .25s;
+    box-shadow: 0 10px 30px rgba(212,175,55,0.35); transition: .25s;
   }
-  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(212,175,55,0.55); }
+  .btn-primary:active { transform: scale(0.97); }
   .btn-ghost {
-    padding: 15px 30px; border-radius: 999px; cursor: pointer;
-    background: transparent; color: var(--text);
-    border: 1px solid rgba(255,255,255,0.18);
-    font-weight: 600; font-size: 15px; transition: .25s;
+    padding: 14px 26px; border-radius: 999px; cursor: pointer;
+    background: rgba(255,255,255,0.03); color: var(--text);
+    border: 1px solid rgba(255,255,255,0.2); font-weight: 600; font-size: 15px; transition: .25s;
   }
-  .btn-ghost:hover { border-color: var(--gold); color: var(--gold-light); }
+  .btn-ghost:active { transform: scale(0.97); border-color: var(--gold); }
 
-  /* 手机补光模拟器 */
   .phone-wrap { display: flex; justify-content: center; position: relative; }
   .phone-glow {
-    position: absolute; width: 300px; height: 300px; border-radius: 50%;
+    position: absolute; width: 290px; height: 290px; border-radius: 50%;
     background: radial-gradient(circle, rgba(212,175,55,0.34), transparent 68%);
     filter: blur(22px); top: 50%; left: 50%; transform: translate(-50%, -50%);
+    transition: background .3s;
   }
   .phone {
-    position: relative; width: 268px; height: 536px; border-radius: 42px;
+    position: relative; width: 256px; height: 512px; border-radius: 40px;
     background: linear-gradient(160deg, #262626, #090909 65%);
     border: 2px solid rgba(212,175,55,0.5);
-    box-shadow: 0 30px 70px rgba(0,0,0,0.8), inset 0 0 20px rgba(212,175,55,0.12);
-    padding: 14px; display: flex; flex-direction: column;
+    box-shadow: 0 28px 65px rgba(0,0,0,0.85), inset 0 0 20px rgba(212,175,55,0.12);
+    padding: 13px; display: flex; flex-direction: column;
   }
   .screen {
-    flex: 1; border-radius: 30px; overflow: hidden; position: relative;
+    flex: 1; border-radius: 28px; overflow: hidden; position: relative;
     background: radial-gradient(circle at 50% 36%, #3a2e14, #0b0b0b 72%);
-    display: flex; flex-direction: column; justify-content: space-between; padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
+    transition: background .3s, filter .3s;
   }
   .ring-light {
-    width: 122px; height: 122px; border-radius: 50%; margin: 24px auto 0;
-    border: 5px solid rgba(247,224,139,0.85);
+    width: 114px; height: 114px; border-radius: 50%; margin: 20px auto 0;
+    border: 5px solid rgba(247,224,139,0.88);
     box-shadow: 0 0 26px rgba(247,224,139,0.65), inset 0 0 18px rgba(247,224,139,0.45);
     display: flex; align-items: center; justify-content: center;
-    animation: pulse 3s ease-in-out infinite;
+    animation: pulse 3s ease-in-out infinite; transition: .3s;
   }
-  .ring-light::after {
-    content: ""; width: 74px; height: 74px; border-radius: 50%;
-    border: 1px dashed rgba(255,255,255,0.35);
-  }
+  .ring-light::after { content: ""; width: 68px; height: 68px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.4); }
   @keyframes pulse {
-    0%, 100% { box-shadow: 0 0 22px rgba(247,224,139,0.5), inset 0 0 14px rgba(247,224,139,0.35); }
-    50% { box-shadow: 0 0 42px rgba(247,224,139,0.9), inset 0 0 24px rgba(247,224,139,0.65); }
+    0%,100% { transform: scale(1); }
+    50% { transform: scale(1.04); }
   }
-  .screen-top {
-    display: flex; justify-content: space-between; font-size: 11px; color: var(--gold-light);
-  }
+  .screen-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold-light); }
   .screen-bottom {
-    background: rgba(0,0,0,0.55); border: 1px solid rgba(212,175,55,0.28);
-    border-radius: 16px; padding: 10px 12px; font-size: 11px; color: #ddd;
+    background: rgba(0,0,0,0.62); border: 1px solid rgba(212,175,55,0.28);
+    border-radius: 15px; padding: 9px 11px; font-size: 11px; color: #ddd;
   }
-  .screen-bottom strong { color: var(--gold-light); display: block; margin-bottom: 3px; }
+  .screen-bottom strong { color: var(--gold-light); display: block; margin-bottom: 2px; }
 
-  /* 功能卖点 */
-  .section { padding: 76px 0; }
-  .section-title { text-align: center; margin-bottom: 46px; }
-  .section-title h2 { font-size: clamp(26px, 4vw, 38px); margin-bottom: 10px; }
-  .section-title p { color: var(--muted); font-size: 15px; }
+  .section { padding: 60px 0; }
+  .section-title { text-align: center; margin-bottom: 36px; }
+  .section-title h2 { font-size: clamp(24px, 4.5vw, 36px); margin-bottom: 8px; }
+  .section-title p { color: var(--muted); font-size: 14px; }
 
-  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .studio-card {
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px;
+    padding: 26px 20px; max-width: 720px; margin: 0 auto;
+    box-shadow: 0 18px 45px rgba(0,0,0,0.5);
+  }
+  .studio-card h3 { color: var(--gold-light); font-size: 18px; margin-bottom: 6px; }
+  .studio-card .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
+  .color-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .color-btn {
+    padding: 12px 6px; border-radius: 14px; cursor: pointer;
+    background: #171717; color: #e8e8e8; border: 1px solid rgba(255,255,255,0.12);
+    font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 7px;
+    transition: .2s;
+  }
+  .color-btn .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.65); box-shadow: 0 0 12px rgba(255,255,255,0.25); }
+  .color-btn.active { border-color: var(--gold-light); background: rgba(212,175,55,0.16); color: var(--gold-light); transform: translateY(-2px); }
+  .slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .slider-row label { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  input[type="range"] { flex: 1; accent-color: var(--gold); height: 6px; }
+  .level-val { font-size: 13px; color: var(--gold-light); width: 42px; text-align: right; font-weight: 700; }
+  .studio-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .studio-actions button { width: 100%; }
+
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .card {
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 20px; padding: 28px 24px;
-    transition: .3s; position: relative; overflow: hidden;
+    background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
+    padding: 24px 20px; transition: .3s; position: relative; overflow: hidden; cursor: pointer;
   }
   .card::before {
     content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent);
-    opacity: 0.45;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.45;
   }
-  .card:hover {
-    transform: translateY(-5px);
-    border-color: rgba(247,224,139,0.65);
-    box-shadow: 0 16px 36px rgba(0,0,0,0.55), 0 0 24px rgba(212,175,55,0.12);
-  }
+  .card:active { transform: scale(0.985); border-color: rgba(247,224,139,0.65); }
   .card-icon {
-    width: 44px; height: 44px; border-radius: 12px; margin-bottom: 18px;
+    width: 42px; height: 42px; border-radius: 12px; margin-bottom: 14px;
     display: flex; align-items: center; justify-content: center;
     background: rgba(212,175,55,0.12); border: 1px solid var(--border);
-    color: var(--gold-light); font-size: 20px; font-weight: 800;
+    color: var(--gold-light); font-size: 19px; font-weight: 800;
   }
-  .card h3 { font-size: 18px; margin-bottom: 10px; color: var(--gold-light); }
-  .card p { color: var(--muted); font-size: 14px; }
+  .card h3 { font-size: 17px; margin-bottom: 8px; color: var(--gold-light); }
+  .card p { color: var(--muted); font-size: 13.5px; }
 
-  /* 底部下载横幅 */
   .cta-banner {
-    margin: 40px 0 80px;
-    padding: 52px 32px; text-align: center; border-radius: 26px;
-    background: linear-gradient(145deg, rgba(212,175,55,0.16), rgba(15,15,15,0.9) 60%);
+    margin: 30px 0 60px; padding: 44px 24px; text-align: center; border-radius: 24px;
+    background: linear-gradient(145deg, rgba(212,175,55,0.16), rgba(15,15,15,0.92) 60%);
     border: 1px solid rgba(212,175,55,0.38);
   }
-  .cta-banner h2 { font-size: clamp(24px, 4vw, 34px); margin-bottom: 12px; }
-  .cta-banner p { color: var(--muted); margin-bottom: 26px; font-size: 15px; }
+  .cta-banner h2 { font-size: clamp(22px, 4vw, 32px); margin-bottom: 10px; }
+  .cta-banner p { color: var(--muted); margin-bottom: 22px; font-size: 14px; }
+  footer { border-top: 1px solid rgba(255,255,255,0.08); padding: 22px 0; text-align: center; color: #777; font-size: 12.5px; }
 
-  footer {
-    border-top: 1px solid rgba(255,255,255,0.08);
-    padding: 26px 0; text-align: center; color: #777; font-size: 13px;
+  #lightOverlay {
+    position: fixed; inset: 0; z-index: 100; display: none;
+    flex-direction: column; align-items: center; justify-content: center;
+    background: var(--light-color); color: #1a1a1a; transition: background .25s, opacity .25s;
+  }
+  #lightOverlay .close-light {
+    position: absolute; top: 18px; right: 18px;
+    background: rgba(0,0,0,0.55); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+    padding: 9px 16px; border-radius: 999px; font-size: 14px; cursor: pointer;
+  }
+  #lightOverlay .light-tip {
+    text-align: center; padding: 14px 20px; border-radius: 18px;
+    background: rgba(0,0,0,0.12); backdrop-filter: blur(6px);
+  }
+  #lightOverlay .light-tip h2 { font-size: 22px; margin-bottom: 4px; }
+  #lightOverlay .light-tip p { font-size: 13px; opacity: 0.72; }
+
+  #cameraModal {
+    position: fixed; inset: 0; z-index: 110; display: none;
+    flex-direction: column; background: #050505; color: #fff;
+  }
+  .cam-top {
+    height: 56px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 16px; background: rgba(10,10,10,0.92); border-bottom: 1px solid rgba(212,175,55,0.22);
+  }
+  .cam-top .title { font-weight: 700; color: var(--gold-light); font-size: 15px; }
+  .cam-close {
+    background: rgba(255,255,255,0.1); color: #fff; border: 0;
+    padding: 7px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+  }
+  .cam-stage {
+    flex: 1; position: relative; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; background: #000;
+  }
+  #camVideo, #camPhoto {
+    width: 100%; height: 100%; object-fit: cover; display: none;
+  }
+  #camVideo { transform: scaleX(-1); }
+  #camVideo.active, #camPhoto.active { display: block; }
+  .cam-error {
+    display: none; text-align: center; padding: 24px; color: #f3d58d; font-size: 14px; max-width: 320px;
+  }
+  .cam-filters {
+    display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
+    background: rgba(10,10,10,0.94); border-top: 1px solid rgba(255,255,255,0.08);
+  }
+  .chip {
+    flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; font-size: 13px;
+    background: #191919; color: #ccc; border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
+  }
+  .chip.active { background: rgba(212,175,55,0.22); color: var(--gold-light); border-color: var(--gold); }
+  .cam-bottom {
+    height: 86px; display: flex; align-items: center; justify-content: space-around;
+    background: #080808; border-top: 1px solid rgba(212,175,55,0.16);
+  }
+  .cam-side-btn {
+    background: rgba(255,255,255,0.08); color: #f3e7c4; border: 1px solid rgba(212,175,55,0.28);
+    padding: 10px 14px; border-radius: 14px; font-size: 13px; cursor: pointer; min-width: 82px;
+  }
+  .shutter {
+    width: 68px; height: 68px; border-radius: 50%; cursor: pointer;
+    border: 4px solid var(--gold-light); background: radial-gradient(circle, #fff5d1 0%, var(--gold) 70%);
+    box-shadow: 0 0 22px rgba(212,175,55,0.55); transition: .15s;
+  }
+  .shutter:active { transform: scale(0.92); }
+  .save-link {
+    display: none; text-decoration: none; text-align: center;
+    background: linear-gradient(135deg, #f7e08b, var(--gold)); color: #111;
+    font-weight: 700; padding: 11px 16px; border-radius: 14px; font-size: 13px;
   }
 
+  #toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
+    background: rgba(24,22,18,0.96); color: var(--gold-light);
+    border: 1px solid rgba(212,175,55,0.45); padding: 11px 20px;
+    border-radius: 999px; font-size: 13.5px; z-index: 130;
+    opacity: 0; pointer-events: none; transition: .25s; white-space: nowrap;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 48px; text-align: center; }
+    .hero { grid-template-columns: 1fr; padding-top: 40px; text-align: center; }
     .hero p { margin-left: auto; margin-right: auto; }
     .cta-group { justify-content: center; }
     .nav-links { display: none; }
     .grid { grid-template-columns: 1fr; }
+    .color-grid { grid-template-columns: repeat(2, 1fr); }
+    .studio-actions { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -222,11 +289,11 @@
       <span>闪光自拍 <span class="gold-text">FLASH</span></span>
     </div>
     <nav class="nav-links">
+      <a href="#studio">屏幕补光</a>
       <a href="#features">核心功能</a>
-      <a href="#lighting">光影引擎</a>
-      <a href="#download">立即下载</a>
+      <a href="#download">立即体验</a>
     </nav>
-    <a class="nav-btn" href="#download">获取 APP</a>
+    <button class="nav-btn" onclick="openCamera()">打开相机</button>
   </div>
 </header>
 
@@ -235,26 +302,62 @@
     <div>
       <div class="badge"><span></span> 专业补光与全能摄影 APP</div>
       <h1>把专业影棚光<br><span class="gold-text">装进你的口袋</span></h1>
-      <p>闪光自拍集成智能双色温补光、人像美颜算法与全场景夜景摄影，让每一次抬手自拍都拥有杂志级黑金光影质感。</p>
+      <p>闪光自拍集成智能双色温屏幕补光、人像滤镜算法与前置相机拍摄，让每一次抬手自拍都拥有杂志级黑金光影质感。</p>
       <div class="cta-group">
-        <button class="btn-primary" onclick="document.getElementById('download').scrollIntoView()">立即体验</button>
-        <button class="btn-ghost" onclick="document.getElementById('features').scrollIntoView()">探索功能</button>
+        <button class="btn-primary" onclick="openLight()">开启全屏补光</button>
+        <button class="btn-ghost" onclick="openCamera()">打开相机拍摄</button>
       </div>
     </div>
     <div class="phone-wrap">
-      <div class="phone-glow"></div>
+      <div class="phone-glow" id="phoneGlow"></div>
       <div class="phone">
-        <div class="screen">
+        <div class="screen" id="phoneScreen">
           <div class="screen-top">
             <span>PRO FLASH</span>
-            <span>3200K-6500K</span>
+            <span id="screenLevelText">亮度 85%</span>
           </div>
-          <div class="ring-light"></div>
+          <div class="ring-light" id="ringLight"></div>
           <div class="screen-bottom">
-            <strong>AI 智能补光已开启</strong>
-            自动识别环境光 · 自然冷白 / 暖金人像 / 夜景清晰
+            <strong>屏幕补光已就绪</strong>
+            选择下方光线颜色与亮度，或直接打开前置相机拍摄
           </div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="studio" class="container section">
+    <div class="section-title">
+      <h2>专业<span class="gold-text">屏幕补光控制台</span></h2>
+      <p>四种影棚光色 + 无级亮度调节，点击即可满屏发光</p>
+    </div>
+    <div class="studio-card">
+      <h3>✦ 选择光线颜色</h3>
+      <div class="sub">暖黄 / 冷白 / 自然 / 柔粉，一键切换</div>
+      <div class="color-grid">
+        <button class="color-btn active" data-color="#fff5e6" onclick="selectColor('#fff5e6', this)">
+          <span class="dot" style="background:#fff5e6"></span>暖黄光
+        </button>
+        <button class="color-btn" data-color="#ffffff" onclick="selectColor('#ffffff', this)">
+          <span class="dot" style="background:#ffffff"></span>冷白光
+        </button>
+        <button class="color-btn" data-color="#fff0ce" onclick="selectColor('#fff0ce', this)">
+          <span class="dot" style="background:#fff0ce"></span>自然光
+        </button>
+        <button class="color-btn" data-color="#ffd9e8" onclick="selectColor('#ffd9e8', this)">
+          <span class="dot" style="background:#ffd9e8"></span>柔粉光
+        </button>
+      </div>
+
+      <div class="slider-row">
+        <label>补光亮度</label>
+        <input id="brightSlider" type="range" min="15" max="100" value="85" oninput="setBrightness(this.value)">
+        <span class="level-val" id="levelVal">85%</span>
+      </div>
+
+      <div class="studio-actions">
+        <button class="btn-primary" onclick="openLight()">开启全屏补光</button>
+        <button class="btn-ghost" onclick="openCamera()">打开前置相机</button>
       </div>
     </div>
   </section>
@@ -262,38 +365,38 @@
   <section id="features" class="container section">
     <div class="section-title">
       <h2>不只是补光，更是<span class="gold-text">全能摄影系统</span></h2>
-      <p>为暗光自拍、人像特写与短视频创作打造的全套专业能力</p>
+      <p>点击下方卡片体验或查看功能进度</p>
     </div>
     <div class="grid">
-      <div class="card">
+      <div class="card" onclick="openLight()">
         <div class="card-icon">✦</div>
         <h3>智能双色温补光</h3>
-        <p>根据环境光线自动调节亮度与冷暖色温，告别脸部暗沉与偏色。</p>
+        <p>根据环境光线调节亮度与冷暖色温，告别脸部暗沉与偏色。点击立即开启。</p>
       </div>
-      <div class="card">
+      <div class="card" onclick="openCamera()">
         <div class="card-icon">◈</div>
-        <h3>影棚级人像算法</h3>
+        <h3>影棚级前置拍摄</h3>
+        <p>直接调起手机前置镜头，实时预览、滤镜渲染与一键拍照保存。</p>
+      </div>
+      <div class="card" onclick="showToast('夜景算法已内置实时预览，可在相机中体验')">
+        <div class="card-icon">◉</div>
+        <h3>全场景夜景摄影</h3>
+        <p>多帧降噪与高光压制，夜晚、室内暗光也能稳定拍出清晰人像。</p>
+      </div>
+      <div class="card" onclick="showToast('专业参数控制：请在全屏补光与相机滤镜中调节')">
+        <div class="card-icon">◇</div>
+        <h3>专业光影参数</h3>
+        <p>支持补光色温、亮度与黑金/冷白/柔粉多档滤镜实时切换。</p>
+      </div>
+      <div class="card" onclick="showToast('人像美颜功能将在后续版本升级')">
+        <div class="card-icon">❖</div>
+        <h3>人像美颜与滤镜</h3>
         <p>自然肤质优化与立体轮廓塑光，保留真实细节，拍出高定大片感。</p>
       </div>
-      <div class="card">
-        <div class="card-icon">◉</div>
-        <h3>全焦段夜景摄影</h3>
-        <p>多帧降噪与高光压制，夜晚、酒吧、室内暗光也能稳定出片。</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">◇</div>
-        <h3>专业参数控制</h3>
-        <p>支持曝光、色温、光比与滤镜调节，满足进阶创作者的精准需求。</p>
-      </div>
-      <div class="card">
-        <div class="card-icon">❖</div>
-        <h3>一键成片模板</h3>
-        <p>黑金质感、冷调街拍、清透日系等多种影棚预设，随手拍即刻分享。</p>
-      </div>
-      <div class="card">
+      <div class="card" onclick="showToast('AI 写真与作品管理正在开发中')">
         <div class="card-icon">★</div>
-        <h3>轻薄无干扰体验</h3>
-        <p>极速启动相机与快捷补光控制，不错过每一个精彩瞬间。</p>
+        <h3>AI 写真与作品管理</h3>
+        <p>黑金质感、清透日系等多种影棚预设，作品随时预览保存。</p>
       </div>
     </div>
   </section>
@@ -301,8 +404,8 @@
   <section id="download" class="container">
     <div class="cta-banner">
       <h2>准备好拍出你的<span class="gold-text">高光时刻</span>了吗？</h2>
-      <p>闪光自拍 · 专业补光与全能摄影 APP，现已开放体验。</p>
-      <button class="btn-primary" onclick="alert('即将上线，敬请期待！')">立即加入体验</button>
+      <p>无需安装，直接在浏览器开启全屏补光或前置相机拍摄。</p>
+      <button class="btn-primary" onclick="openCamera()">立即开始自拍</button>
     </div>
   </section>
 </main>
@@ -311,5 +414,253 @@
   © 2025 Flash Selfie · 闪光自拍 · 专业补光与全能摄影
 </footer>
 
+<div id="lightOverlay">
+  <button class="close-light" onclick="closeLight()">关闭 ✕</button>
+  <div class="light-tip">
+    <h2>闪光自拍 · 补光中</h2>
+    <p>将屏幕朝向面部，点击右上角关闭</p>
+  </div>
+</div>
+
+<div id="cameraModal">
+  <div class="cam-top">
+    <span class="title">📷 闪光自拍相机</span>
+    <button class="cam-close" onclick="closeCamera()">关闭 ✕</button>
+  </div>
+  <div class="cam-stage">
+    <video id="camVideo" autoplay playsinline muted></video>
+    <img id="camPhoto" alt="拍摄结果">
+    <div id="camError" class="cam-error"></div>
+  </div>
+  <div class="cam-filters" id="camFilters">
+    <button class="chip active" data-filter="none" onclick="selectFilter('none', this)">原图</button>
+    <button class="chip" data-filter="cool" onclick="selectFilter('cool', this)">冷白光</button>
+    <button class="chip" data-filter="warm" onclick="selectFilter('warm', this)">暖金光</button>
+    <button class="chip" data-filter="gold" onclick="selectFilter('gold', this)">黑金氛围</button>
+    <button class="chip" data-filter="pink" onclick="selectFilter('pink', this)">柔粉人像</button>
+  </div>
+  <div class="cam-bottom">
+    <button class="cam-side-btn" id="retakeBtn" style="display:none" onclick="retakePhoto()">重拍</button>
+    <button class="shutter" id="shutterBtn" onclick="takePhoto()" aria-label="拍照"></button>
+    <a class="save-link" id="saveLink" download="flash-selfie.jpg">保存照片</a>
+    <button class="cam-side-btn" id="toggleLightBtn" onclick="toggleLightInCam()">开补光</button>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  const state = {
+    color: '#fff5e6',
+    level: 85,
+    filterCSS: 'none',
+    stream: null,
+    photoURL: '',
+    lightInCam: false
+  };
+
+  const filterMap = {
+    none: 'none',
+    cool: 'brightness(1.08) contrast(1.04) saturate(0.94) hue-rotate(-6deg)',
+    warm: 'brightness(1.05) sepia(0.12) saturate(1.12)',
+    gold: 'contrast(1.1) sepia(0.24) saturate(1.24) brightness(1.03)',
+    pink: 'brightness(1.06) saturate(1.08) hue-rotate(8deg)'
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  function selectColor(c, btn) {
+    state.color = c;
+    document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    updatePreview();
+  }
+
+  function setBrightness(val) {
+    state.level = Number(val);
+    document.getElementById('levelVal').textContent = state.level + '%';
+    document.getElementById('brightSlider').value = state.level;
+    updatePreview();
+  }
+
+  function updatePreview() {
+    const overlay = document.getElementById('lightOverlay');
+    if (overlay) {
+      overlay.style.background = state.color;
+      overlay.style.opacity = Math.max(0.35, state.level / 100);
+    }
+
+    const screen = document.getElementById('phoneScreen');
+    const glow = document.getElementById('phoneGlow');
+    const ring = document.getElementById('ringLight');
+    const levelText = document.getElementById('screenLevelText');
+
+    if (levelText) levelText.textContent = '亮度 ' + state.level + '%';
+    if (screen) {
+      const alpha = (0.25 + state.level / 140).toFixed(2);
+      screen.style.background = `radial-gradient(circle at 50% 36%, ${state.color}, #0b0b0b 72%)`;
+      screen.style.boxShadow = `inset 0 0 ${20 + state.level / 2}px rgba(255,255,255,${alpha * 0.35})`;
+    }
+    if (glow) {
+      glow.style.background = `radial-gradient(circle, ${hexToRgba(state.color, 0.34)}, transparent 68%)`;
+    }
+    if (ring) {
+      ring.style.borderColor = state.color;
+      ring.style.boxShadow = `0 0 ${10 + state.level / 3}px ${state.color}, inset 0 0 18px ${hexToRgba(state.color, 0.55)}`;
+    }
+  }
+
+  function hexToRgba(hex, alpha) {
+    const h = hex.replace('#', '');
+    const full = h.length === 3 ? h.split('').map(x => x + x).join('') : h;
+    const num = parseInt(full, 16);
+    const r = (num >> 16) & 255;
+    const g = (num >> 8) & 255;
+    const b = num & 255;
+    return `rgba(${r},${g},${b},${alpha})`;
+  }
+
+  function openLight() {
+    const overlay = document.getElementById('lightOverlay');
+    overlay.style.display = 'flex';
+    updatePreview();
+  }
+  function closeLight() {
+    document.getElementById('lightOverlay').style.display = 'none';
+    state.lightInCam = false;
+  }
+
+  async function openCamera() {
+    const modal = document.getElementById('cameraModal');
+    const video = document.getElementById('camVideo');
+    const photo = document.getElementById('camPhoto');
+    const errBox = document.getElementById('camError');
+    const saveLink = document.getElementById('saveLink');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shutterBtn = document.getElementById('shutterBtn');
+
+    modal.style.display = 'flex';
+    photo.classList.remove('active');
+    photo.style.display = 'none';
+    saveLink.style.display = 'none';
+    retakeBtn.style.display = 'none';
+    shutterBtn.style.display = 'inline-block';
+    errBox.style.display = 'none';
+    video.classList.add('active');
+
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('当前浏览器不支持摄像头调用');
+      }
+      if (state.stream) {
+        state.stream.getTracks().forEach(t => t.stop());
+      }
+      state.stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'user', width: { ideal: 1080 }, height: { ideal: 1440 } },
+        audio: false
+      });
+      video.srcObject = state.stream;
+      video.style.filter = state.filterCSS;
+      await video.play().catch(() => {});
+    } catch (err) {
+      video.classList.remove('active');
+      errBox.style.display = 'block';
+      errBox.innerHTML = '无法打开摄像头<br><small>请确认已允许浏览器摄像头权限，或使用系统浏览器打开本站（HTTPS 已开启）。</small>';
+    }
+  }
+
+  function selectFilter(key, btn) {
+    state.filterCSS = filterMap[key] || 'none';
+    document.querySelectorAll('#camFilters .chip').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+    const video = document.getElementById('camVideo');
+    if (video) video.style.filter = state.filterCSS;
+  }
+
+  function takePhoto() {
+    const video = document.getElementById('camVideo');
+    const photo = document.getElementById('camPhoto');
+    const saveLink = document.getElementById('saveLink');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shutterBtn = document.getElementById('shutterBtn');
+
+    if (!video.videoWidth) {
+      showToast('摄像头画面尚未就绪，请稍候');
+      return;
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext('2d');
+
+    ctx.save();
+    ctx.translate(canvas.width, 0);
+    ctx.scale(-1, 1);
+    if ('filter' in ctx) ctx.filter = state.filterCSS;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    ctx.restore();
+
+    state.photoURL = canvas.toDataURL('image/jpeg', 0.92);
+    photo.src = state.photoURL;
+    video.classList.remove('active');
+    photo.classList.add('active');
+    photo.style.display = 'block';
+
+    saveLink.href = state.photoURL;
+    saveLink.style.display = 'inline-block';
+    retakeBtn.style.display = 'inline-block';
+    shutterBtn.style.display = 'none';
+  }
+
+  function retakePhoto() {
+    const video = document.getElementById('camVideo');
+    const photo = document.getElementById('camPhoto');
+    const saveLink = document.getElementById('saveLink');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shutterBtn = document.getElementById('shutterBtn');
+
+    photo.style.display = 'none';
+    photo.classList.remove('active');
+    video.classList.add('active');
+    saveLink.style.display = 'none';
+    retakeBtn.style.display = 'none';
+    shutterBtn.style.display = 'inline-block';
+  }
+
+  function closeCamera() {
+    const modal = document.getElementById('cameraModal');
+    const video = document.getElementById('camVideo');
+    modal.style.display = 'none';
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+      state.stream = null;
+    }
+    video.srcObject = null;
+    state.lightInCam = false;
+    document.getElementById('toggleLightBtn').textContent = '开补光';
+    document.body.style.background = '';
+  }
+
+  function toggleLightInCam() {
+    state.lightInCam = !state.lightInCam;
+    const btn = document.getElementById('toggleLightBtn');
+    const modal = document.getElementById('cameraModal');
+    if (state.lightInCam) {
+      modal.style.background = state.color;
+      btn.textContent = '关补光';
+    } else {
+      modal.style.background = '#050505';
+      btn.textContent = '开补光';
+    }
+  }
+
+  updatePreview();
+</script>
 </body>
 </html>
