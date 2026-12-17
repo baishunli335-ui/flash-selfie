@@ -173,71 +173,210 @@
   #lightOverlay .light-tip h2 { font-size: 22px; margin-bottom: 4px; }
   #lightOverlay .light-tip p { font-size: 13px; opacity: 0.72; }
 
+  /* 相机弹窗 */
   #cameraModal {
     position: fixed; inset: 0; z-index: 110; display: none;
     flex-direction: column; background: #050505; color: #fff;
   }
   .cam-top {
-    height: 56px; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 12px; background: rgba(10,10,10,0.92); border-bottom: 1px solid rgba(212,175,55,0.22);
+    flex: 0 0 50px; height: 50px; display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; background: rgba(10,10,10,0.94); border-bottom: 1px solid rgba(212,175,55,0.22);
   }
   .cam-top .title { font-weight: 700; color: var(--gold-light); font-size: 14px; }
   .cam-top-actions { display: flex; gap: 8px; }
   .cam-close {
     background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(212,175,55,0.35);
-    padding: 7px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    padding: 6px 12px; border-radius: 999px; font-size: 12.5px; cursor: pointer;
   }
+
   .cam-stage {
-    flex: 1; position: relative; overflow: hidden;
+    flex: 1; min-height: 150px; position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center; background: #000;
   }
-  #camVideo, #camPhoto { width: 100%; height: 100%; object-fit: cover; display: none; }
-  #camVideo.mirror { transform: scaleX(-1); }
-  #camVideo.active, #camPhoto.active { display: block; }
+  #camVideo {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: block; opacity: 0; pointer-events: none; z-index: 1;
+  }
+  #camPreview {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: none; z-index: 2; background: #000; pointer-events: none;
+  }
+  #camPreview.active { display: block; }
+  #camPhoto {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; display: none; z-index: 3; background: #000;
+  }
+  #camPhoto.active { display: block; }
+
+  #gridOverlay {
+    position: absolute; inset: 0; z-index: 4; pointer-events: none; display: none;
+    background-image:
+      linear-gradient(to right, rgba(255,255,255,0.32) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255,255,255,0.32) 1px, transparent 1px);
+    background-size: 33.3333% 33.3333%;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18);
+  }
+
+  #focusBox {
+    position: absolute; width: 72px; height: 72px; z-index: 7; display: none;
+    border: 2px solid var(--gold-light); border-radius: 8px; pointer-events: none;
+    box-shadow: 0 0 14px rgba(212,175,55,0.75);
+  }
+  #focusBox.anim { animation: focusPop .55s ease-out; }
+  @keyframes focusPop {
+    0% { transform: scale(1.35); opacity: 0; }
+    35% { opacity: 1; }
+    100% { transform: scale(1); opacity: 0.25; }
+  }
+
+  #countdownDisplay {
+    position: absolute; display: none; align-items: center; justify-content: center;
+    width: 108px; height: 108px; border-radius: 50%; z-index: 10; pointer-events: none;
+    background: rgba(0,0,0,0.52); border: 3px solid var(--gold-light);
+    color: var(--gold-light); font-size: 56px; font-weight: 900;
+    text-shadow: 0 0 18px rgba(247,224,139,0.8);
+  }
+
+  #burstStrip {
+    position: absolute; left: 0; right: 0; bottom: 10px; z-index: 8;
+    display: none; justify-content: center; gap: 8px; pointer-events: auto;
+  }
+  #burstStrip img {
+    width: 48px; height: 62px; object-fit: cover; border-radius: 8px;
+    border: 2px solid rgba(255,255,255,0.35); cursor: pointer;
+  }
+  #burstStrip img.selected {
+    border-color: var(--gold-light);
+    box-shadow: 0 0 12px rgba(212,175,55,0.85);
+  }
+
   .cam-error {
-    display: none; text-align: center; padding: 24px; color: #f3d58d; font-size: 14px; max-width: 320px;
+    display: none; position: absolute; z-index: 12; text-align: center;
+    padding: 24px; color: #f3d58d; font-size: 14px; max-width: 320px;
   }
+
+  /* 专业调节面板：覆盖在取景画面下方，不改变取景比例 */
+  .pro-panel {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 25; display: none;
+    background: rgba(8,8,8,0.95);
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+    border-top: 1px solid rgba(212,175,55,0.42);
+    padding: 9px 12px 12px; max-height: 64%; overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .pro-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 7px;
+  }
+  .pro-title { color: var(--gold-light); font-size: 13px; font-weight: 700; }
+  .pro-actions { display: flex; gap: 6px; }
+  .pro-actions button {
+    background: rgba(212,175,55,0.16); border: 1px solid rgba(212,175,55,0.45);
+    color: var(--gold-light); font-size: 11.5px; padding: 4px 9px;
+    border-radius: 999px; cursor: pointer;
+  }
+
+  /* 快捷工具栏 */
+  .cam-tools {
+    flex: 0 0 auto; background: rgba(12,12,12,0.97);
+    border-top: 1px solid rgba(212,175,55,0.18);
+    padding: 6px 10px; display: flex; flex-direction: column; gap: 5px;
+  }
+  .tool-row {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto;
+    font-size: 12px; color: #ccc; scrollbar-width: none;
+  }
+  .tool-row::-webkit-scrollbar { display: none; }
+  .tool-label { color: var(--muted); white-space: nowrap; font-size: 11.5px; }
+  .tool-pill {
+    flex: 0 0 auto; padding: 4px 9px; border-radius: 999px; font-size: 11.5px;
+    background: #1b1b1b; color: #ccc; border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
+  }
+  .tool-pill.active {
+    background: rgba(212,175,55,0.22); color: var(--gold-light); border-color: var(--gold);
+  }
+  .tool-val {
+    color: var(--gold-light); font-weight: 700; font-size: 11.5px;
+    min-width: 34px; text-align: center; white-space: nowrap;
+  }
+  .zoom-slider {
+    flex: 0 0 78px; width: 78px; min-width: 60px;
+    accent-color: var(--gold); height: 4px;
+  }
+
+  .exp-row { margin-bottom: 8px; }
+  .exp-row input[type="range"] {
+    flex: 1; min-width: 60px; accent-color: var(--gold); height: 4px;
+  }
+
+  .beauty-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px;
+  }
+  .beauty-item {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11.5px; color: #ddd; min-width: 0;
+  }
+  .beauty-item label {
+    white-space: nowrap; color: #d2d2d2; width: 50px; text-align: right;
+  }
+  .beauty-item input[type="range"] {
+    flex: 1; min-width: 0; accent-color: var(--gold); height: 4px;
+  }
+  .beauty-item span {
+    color: var(--gold-light); width: 34px; text-align: right;
+    font-weight: 700; font-size: 11px; white-space: nowrap;
+  }
+
+  .cam-tools.disabled, .cam-filters.disabled {
+    opacity: 0.45; pointer-events: none;
+  }
+
   .cam-filters {
-    display: flex; gap: 8px; overflow-x: auto; padding: 10px 14px;
-    background: rgba(10,10,10,0.94); border-top: 1px solid rgba(255,255,255,0.08);
+    flex: 0 0 auto; display: flex; gap: 8px; overflow-x: auto; padding: 7px 12px;
+    background: rgba(10,10,10,0.96); border-top: 1px solid rgba(255,255,255,0.08);
+    scrollbar-width: none;
   }
+  .cam-filters::-webkit-scrollbar { display: none; }
   .chip {
-    flex: 0 0 auto; padding: 7px 14px; border-radius: 999px; font-size: 13px;
+    flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; font-size: 12px;
     background: #191919; color: #ccc; border: 1px solid rgba(255,255,255,0.14); cursor: pointer;
   }
   .chip.active { background: rgba(212,175,55,0.22); color: var(--gold-light); border-color: var(--gold); }
 
   .save-hint {
-    display: none; padding: 8px 14px; font-size: 12px; line-height: 1.5;
+    display: block; flex: 0 0 auto; padding: 5px 10px; font-size: 10.5px; line-height: 1.35;
     color: #d9c68f; background: rgba(212,175,55,0.10);
     border-top: 1px solid rgba(212,175,55,0.18); text-align: center;
   }
 
   .cam-bottom {
-    height: 86px; display: flex; align-items: center; justify-content: space-around;
+    flex: 0 0 72px; height: 72px; display: flex; align-items: center; justify-content: space-around;
     background: #080808; border-top: 1px solid rgba(212,175,55,0.16);
   }
   .cam-side-btn {
     background: rgba(255,255,255,0.08); color: #f3e7c4; border: 1px solid rgba(212,175,55,0.28);
-    padding: 10px 14px; border-radius: 14px; font-size: 13px; cursor: pointer; min-width: 76px;
+    padding: 9px 12px; border-radius: 14px; font-size: 12.5px; cursor: pointer; min-width: 72px;
   }
   .shutter {
-    width: 68px; height: 68px; border-radius: 50%; cursor: pointer;
+    width: 58px; height: 58px; border-radius: 50%; cursor: pointer;
     border: 4px solid var(--gold-light); background: radial-gradient(circle, #fff5d1 0%, var(--gold) 70%);
     box-shadow: 0 0 22px rgba(212,175,55,0.55);
   }
+  .shutter:active { transform: scale(0.94); }
+  .shutter:disabled { opacity: 0.55; }
   .save-link {
     display: none; text-align: center; cursor: pointer;
     background: linear-gradient(135deg, #f7e08b, var(--gold)); color: #111; border: 0;
-    font-weight: 700; padding: 11px 16px; border-radius: 14px; font-size: 13px;
+    font-weight: 700; padding: 10px 15px; border-radius: 14px; font-size: 12.5px;
+    box-shadow: 0 6px 18px rgba(212,175,55,0.28);
   }
 
   #toast {
-    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
+    position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 20px);
     background: rgba(24,22,18,0.96); color: var(--gold-light);
-    border: 1px solid rgba(212,175,55,0.45); padding: 11px 20px;
-    border-radius: 999px; font-size: 13.5px; z-index: 130;
+    border: 1px solid rgba(212,175,55,0.45); padding: 10px 18px;
+    border-radius: 999px; font-size: 13px; z-index: 130;
     opacity: 0; pointer-events: none; transition: .25s; white-space: nowrap;
+    max-width: 92vw; overflow: hidden; text-overflow: ellipsis;
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -274,7 +413,7 @@
     <div>
       <div class="badge"><span></span> 专业补光与全能摄影 APP</div>
       <h1>把专业影棚光<br><span class="gold-text">装进你的口袋</span></h1>
-      <p>闪光自拍集成智能双色温屏幕补光、人像滤镜算法与前后置相机拍摄，让每一次抬手自拍都拥有杂志级黑金光影质感。</p>
+      <p>闪光自拍集成智能双色温屏幕补光、专业前后置拍摄、点击对焦测光、变焦曝光、人像美颜与电影光影，让每一次抬手自拍都拥有杂志级黑金光影质感。</p>
       <div class="cta-group">
         <button class="btn-primary" onclick="openLight()">开启全屏补光</button>
         <button class="btn-ghost" onclick="openCamera()">打开相机拍摄</button>
@@ -290,8 +429,8 @@
           </div>
           <div class="ring-light" id="ringLight"></div>
           <div class="screen-bottom">
-            <strong>屏幕补光已就绪</strong>
-            选择下方光线颜色与亮度，或直接打开前置/后置相机拍摄
+            <strong>专业拍摄已就绪</strong>
+            支持点击对焦测光、变焦、曝光、倒计时、连拍、美颜与光影
           </div>
         </div>
       </div>
@@ -347,28 +486,28 @@
       </div>
       <div class="card" onclick="openCamera()">
         <div class="card-icon">◈</div>
-        <h3>前后置自由拍摄</h3>
-        <p>支持一键切换前置自拍与后置拍摄，实时预览与拍照保存。</p>
+        <h3>专业前后置拍摄</h3>
+        <p>前后置切换、3秒/5秒倒计时、点击画面对焦测光、1x–3x 变焦与曝光调节。</p>
       </div>
-      <div class="card" onclick="showToast('夜景算法已内置实时预览')">
-        <div class="card-icon">◉</div>
-        <h3>全场景夜景摄影</h3>
-        <p>多帧降噪与高光压制，夜晚、室内暗光也能稳定出片。</p>
-      </div>
-      <div class="card" onclick="showToast('请在全屏补光与相机滤镜中调节')">
-        <div class="card-icon">◇</div>
-        <h3>专业光影参数</h3>
-        <p>支持补光色温、亮度与黑金/冷白/柔粉多档滤镜切换。</p>
-      </div>
-      <div class="card" onclick="showToast('人像美颜功能将在后续版本升级')">
+      <div class="card" onclick="openCamera()">
         <div class="card-icon">❖</div>
-        <h3>人像美颜与滤镜</h3>
-        <p>自然肤质优化与立体轮廓塑光，保留真实细节。</p>
+        <h3>自然美颜与柔光</h3>
+        <p>边缘保护磨皮保留眉眼嘴唇细节，支持自然提亮、肤色冷暖与柔光调节。</p>
       </div>
-      <div class="card" onclick="showToast('AI 写真与作品管理正在开发中')">
+      <div class="card" onclick="openCamera()">
+        <div class="card-icon">◇</div>
+        <h3>电影感与人像光影</h3>
+        <p>暗角、暖金高光、冷调阴影与轮廓光影，均支持强度滑块实时调节。</p>
+      </div>
+      <div class="card" onclick="openCamera()">
+        <div class="card-icon">◉</div>
+        <h3>连拍与网格构图</h3>
+        <p>九宫格辅助构图，支持连拍3张缩略图选择，保留原图恢复能力。</p>
+      </div>
+      <div class="card" onclick="showToast('作品保存与 AI 写真将在后续版本继续升级')">
         <div class="card-icon">★</div>
-        <h3>AI 写真与作品管理</h3>
-        <p>黑金质感、清透日系等多种影棚预设，随时保存。</p>
+        <h3>作品保存与分享</h3>
+        <p>成片烘焙全部滤镜、美颜与光影，支持系统分享、微信发送或保存到手机。</p>
       </div>
     </div>
   </section>
@@ -376,7 +515,7 @@
   <section id="download" class="container">
     <div class="cta-banner">
       <h2>准备好拍出你的<span class="gold-text">高光时刻</span>了吗？</h2>
-      <p>无需安装，直接在浏览器开启全屏补光或前后置相机拍摄。</p>
+      <p>无需安装，直接在浏览器开启全屏补光或专业前后置相机拍摄。</p>
       <button class="btn-primary" onclick="openCamera()">立即开始拍摄</button>
     </div>
   </section>
@@ -400,11 +539,93 @@
       <button class="cam-close" onclick="closeCamera()">关闭 ✕</button>
     </div>
   </div>
-  <div class="cam-stage">
+
+  <div class="cam-stage" id="camStage">
     <video id="camVideo" autoplay playsinline muted></video>
+    <canvas id="camPreview"></canvas>
     <img id="camPhoto" alt="拍摄结果">
+
+    <div id="gridOverlay"></div>
+    <div id="focusBox"></div>
+    <div id="countdownDisplay">3</div>
+    <div id="burstStrip"></div>
     <div id="camError" class="cam-error"></div>
+
+    <!-- 专业美颜与光影面板 -->
+    <div id="proPanel" class="pro-panel">
+      <div class="pro-head">
+        <span class="pro-title">✦ 专业美颜与光影</span>
+        <div class="pro-actions">
+          <button onclick="resetToOriginal()">恢复原图</button>
+          <button onclick="toggleProPanel(false)">收起 ✕</button>
+        </div>
+      </div>
+
+      <div class="tool-row exp-row">
+        <span class="tool-label">曝光</span>
+        <button class="tool-pill" onclick="stepExposure(-0.2)">−</button>
+        <input id="exposureSlider" type="range" min="-2" max="2" step="0.1" value="0" oninput="setExposure(this.value)">
+        <button class="tool-pill" onclick="stepExposure(0.2)">＋</button>
+        <span id="exposureVal" class="tool-val">0.0</span>
+      </div>
+
+      <div class="beauty-grid">
+        <div class="beauty-item">
+          <label>磨皮</label>
+          <input id="beautySlider" type="range" min="0" max="100" value="35" oninput="setBeauty(this.value)">
+          <span id="beautyVal">35%</span>
+        </div>
+        <div class="beauty-item">
+          <label>自然美颜</label>
+          <input id="naturalSlider" type="range" min="0" max="100" value="30" oninput="setNatural(this.value)">
+          <span id="naturalVal">30%</span>
+        </div>
+        <div class="beauty-item">
+          <label>肤色</label>
+          <input id="skinSlider" type="range" min="-50" max="50" value="0" oninput="setSkin(this.value)">
+          <span id="skinVal">0</span>
+        </div>
+        <div class="beauty-item">
+          <label>柔光</label>
+          <input id="softSlider" type="range" min="0" max="100" value="18" oninput="setSoft(this.value)">
+          <span id="softVal">18%</span>
+        </div>
+        <div class="beauty-item">
+          <label>人像光影</label>
+          <input id="portraitSlider" type="range" min="0" max="100" value="15" oninput="setPortrait(this.value)">
+          <span id="portraitVal">15%</span>
+        </div>
+        <div class="beauty-item">
+          <label>电影光影</label>
+          <input id="cinematicSlider" type="range" min="0" max="100" value="0" oninput="setCinematic(this.value)">
+          <span id="cinematicVal">0%</span>
+        </div>
+      </div>
+    </div>
   </div>
+
+  <!-- 快捷工具栏 -->
+  <div class="cam-tools" id="camTools">
+    <div class="tool-row">
+      <button id="gridBtn" class="tool-pill active" onclick="toggleGrid()">网格</button>
+      <span class="tool-label">变焦</span>
+      <button class="tool-pill" onclick="stepZoom(-0.2)">−</button>
+      <input id="zoomSlider" class="zoom-slider" type="range" min="1" max="3" step="0.1" value="1" oninput="setZoom(this.value)">
+      <button class="tool-pill" onclick="stepZoom(0.2)">＋</button>
+      <span id="zoomVal" class="tool-val">1.0x</span>
+      <button id="proBtn" class="tool-pill" onclick="toggleProPanel()">专业调节</button>
+    </div>
+    <div class="tool-row">
+      <span class="tool-label">倒计时</span>
+      <button class="tool-pill cd-pill active" onclick="setCountdown(0, this)">关</button>
+      <button class="tool-pill cd-pill" onclick="setCountdown(3, this)">3秒</button>
+      <button class="tool-pill cd-pill" onclick="setCountdown(5, this)">5秒</button>
+      <span class="tool-label" style="margin-left:8px">连拍</span>
+      <button class="tool-pill burst-pill active" onclick="setBurst(1, this)">单拍</button>
+      <button class="tool-pill burst-pill" onclick="setBurst(3, this)">连拍3张</button>
+    </div>
+  </div>
+
   <div class="cam-filters" id="camFilters">
     <button class="chip active" onclick="selectFilter('none', this)">原图</button>
     <button class="chip" onclick="selectFilter('cool', this)">冷白光</button>
@@ -412,9 +633,11 @@
     <button class="chip" onclick="selectFilter('gold', this)">黑金氛围</button>
     <button class="chip" onclick="selectFilter('pink', this)">柔粉人像</button>
   </div>
+
   <div id="saveHint" class="save-hint">
-    网页受浏览器限制，点击「保存到手机」将优先调起系统分享（可选相册/微信）；不支持分享时会自动下载，也可长按照片保存。
+    点击画面对焦测光 · 保存需经系统分享/下载，也可长按照片保存
   </div>
+
   <div class="cam-bottom">
     <button class="cam-side-btn" id="retakeBtn" style="display:none" onclick="retakePhoto()">重拍</button>
     <button class="shutter" id="shutterBtn" onclick="takePhoto()"></button>
@@ -430,13 +653,34 @@
     color: '#fff5e6',
     level: 85,
     filterKey: 'none',
-    filterCSS: 'none',
+
     facingMode: 'user',
+    zoom: 1,
+    countdown: 0,
+    burstCount: 1,
+
+    exposure: 0,
+    beauty: 35,
+    natural: 30,
+    skinTone: 0,
+    softLight: 18,
+    portraitLight: 15,
+    cinematic: 0,
+
+    gridOn: true,
+    capturing: false,
+    showingPhoto: false,
+    lightInCam: false,
+
     stream: null,
+    session: 0,
+    previewAspect: 0.75,
+
     photoBlob: null,
     photoFile: null,
     photoObjectURL: '',
-    lightInCam: false
+    burstPhotos: [],
+    burstIndex: 0
   };
 
   const filterMap = {
@@ -455,6 +699,26 @@
     pink: { brightness: 1.06, contrast: 1.0, saturation: 1.08, sepia: 0, hue: 8 }
   };
 
+  const supportsCanvasFilter = (() => {
+    try {
+      const c = document.createElement('canvas').getContext('2d');
+      return 'filter' in c;
+    } catch (e) {
+      return false;
+    }
+  })();
+
+  const smoothSmall = document.createElement('canvas');
+  const smoothFull = document.createElement('canvas');
+  const captureCanvas = document.createElement('canvas');
+
+  let previewRAF = null;
+  let previewRunning = false;
+  let lastPreviewTs = 0;
+  const PREVIEW_MAX_SIDE = 380;
+  const PREVIEW_INTERVAL = 60;
+  const OUTPUT_MAX_SIDE = 1080;
+
   function showToast(msg) {
     const t = document.getElementById('toast');
     t.textContent = msg;
@@ -463,6 +727,15 @@
     window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
 
+  function sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function clamp(v, min, max) {
+    return v < min ? min : v > max ? max : v;
+  }
+
+  /* ================= 首页补光 ================= */
   function selectColor(c, btn) {
     state.color = c;
     document.querySelectorAll('.color-btn').forEach(b => b.classList.remove('active'));
@@ -483,10 +756,12 @@
       overlay.style.background = state.color;
       overlay.style.opacity = Math.max(0.35, state.level / 100);
     }
+
     const screen = document.getElementById('phoneScreen');
     const glow = document.getElementById('phoneGlow');
     const ring = document.getElementById('ringLight');
     const levelText = document.getElementById('screenLevelText');
+
     if (levelText) levelText.textContent = '亮度 ' + state.level + '%';
     if (screen) {
       screen.style.background = `radial-gradient(circle at 50% 36%, ${state.color}, #0b0b0b 72%)`;
@@ -511,17 +786,529 @@
     document.getElementById('lightOverlay').style.display = 'flex';
     updatePreview();
   }
+
   function closeLight() {
     document.getElementById('lightOverlay').style.display = 'none';
   }
 
-  function revokePhotoURL() {
-    if (state.photoObjectURL) {
-      URL.revokeObjectURL(state.photoObjectURL);
-      state.photoObjectURL = '';
+  /* ================= 参数控件 ================= */
+  function setZoom(v) {
+    state.zoom = Math.round(clamp(Number(v), 1, 3) * 10) / 10;
+    document.getElementById('zoomSlider').value = state.zoom;
+    document.getElementById('zoomVal').textContent = state.zoom.toFixed(1) + 'x';
+  }
+
+  function stepZoom(delta) {
+    setZoom(state.zoom + delta);
+  }
+
+  function setExposure(v) {
+    state.exposure = Math.round(clamp(Number(v), -2, 2) * 10) / 10;
+    document.getElementById('exposureSlider').value = state.exposure;
+    document.getElementById('exposureVal').textContent =
+      (state.exposure > 0 ? '+' : '') + state.exposure.toFixed(1);
+  }
+
+  function stepExposure(delta) {
+    setExposure(state.exposure + delta);
+  }
+
+  function setBeauty(v) {
+    state.beauty = clamp(Number(v), 0, 100);
+    document.getElementById('beautyVal').textContent = Math.round(state.beauty) + '%';
+  }
+
+  function setNatural(v) {
+    state.natural = clamp(Number(v), 0, 100);
+    document.getElementById('naturalVal').textContent = Math.round(state.natural) + '%';
+  }
+
+  function setSkin(v) {
+    state.skinTone = clamp(Number(v), -50, 50);
+    document.getElementById('skinVal').textContent =
+      (state.skinTone > 0 ? '+' : '') + Math.round(state.skinTone);
+  }
+
+  function setSoft(v) {
+    state.softLight = clamp(Number(v), 0, 100);
+    document.getElementById('softVal').textContent = Math.round(state.softLight) + '%';
+  }
+
+  function setPortrait(v) {
+    state.portraitLight = clamp(Number(v), 0, 100);
+    document.getElementById('portraitVal').textContent = Math.round(state.portraitLight) + '%';
+  }
+
+  function setCinematic(v) {
+    state.cinematic = clamp(Number(v), 0, 100);
+    document.getElementById('cinematicVal').textContent = Math.round(state.cinematic) + '%';
+  }
+
+  function setCountdown(sec, btn) {
+    state.countdown = sec;
+    document.querySelectorAll('.cd-pill').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function setBurst(n, btn) {
+    state.burstCount = n;
+    document.querySelectorAll('.burst-pill').forEach(b => b.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  function toggleGrid() {
+    state.gridOn = !state.gridOn;
+    updateGridVisibility();
+    showToast(state.gridOn ? '九宫格辅助构图：已开启' : '九宫格辅助构图：已关闭');
+  }
+
+  function updateGridVisibility() {
+    const grid = document.getElementById('gridOverlay');
+    const btn = document.getElementById('gridBtn');
+    const show = state.gridOn && !state.showingPhoto;
+    grid.style.display = show ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', state.gridOn);
+  }
+
+  function toggleProPanel(force) {
+    const panel = document.getElementById('proPanel');
+    const btn = document.getElementById('proBtn');
+    const next = typeof force === 'boolean' ? force : panel.style.display !== 'block';
+    if (state.showingPhoto && next) {
+      showToast('请先点“重拍”再调整参数');
+      return;
+    }
+    panel.style.display = next ? 'block' : 'none';
+    if (btn) btn.classList.toggle('active', next);
+  }
+
+  function resetToOriginal() {
+    setExposure(0);
+    setBeauty(0);
+    setNatural(0);
+    setSkin(0);
+    setSoft(0);
+    setPortrait(0);
+    setCinematic(0);
+    state.filterKey = 'none';
+    document.querySelectorAll('#camFilters .chip').forEach((c, idx) => {
+      c.classList.toggle('active', idx === 0);
+    });
+    showToast('已恢复原图（美颜/滤镜/曝光已重置）');
+  }
+
+  function selectFilter(key, btn) {
+    state.filterKey = key;
+    document.querySelectorAll('#camFilters .chip').forEach(c => c.classList.remove('active'));
+    if (btn) btn.classList.add('active');
+  }
+
+  /* ================= 相机取景与统一处理管线 ================= */
+  function buildCssFilterString() {
+    const parts = [];
+    const base = filterMap[state.filterKey];
+    if (base && base !== 'none') parts.push(base);
+    const exp = Math.pow(2, state.exposure);
+    if (Math.abs(exp - 1) > 0.001) parts.push(`brightness(${exp.toFixed(3)})`);
+    return parts.length ? parts.join(' ') : 'none';
+  }
+
+  // 按目标画布比例进行 cover 裁剪，并应用数码变焦 + 前置镜像
+  function drawVideoCover(ctx, video, outW, outH) {
+    const vw = video.videoWidth;
+    const vh = video.videoHeight;
+    if (!vw || !vh) return;
+
+    const outAspect = outW / outH;
+    const vAspect = vw / vh;
+
+    let cw, ch;
+    if (vAspect > outAspect) {
+      ch = vh;
+      cw = vh * outAspect;
+    } else {
+      cw = vw;
+      ch = vw / outAspect;
+    }
+
+    const z = Math.max(1, state.zoom || 1);
+    cw /= z;
+    ch /= z;
+
+    const sx = (vw - cw) / 2;
+    const sy = (vh - ch) / 2;
+
+    ctx.save();
+    if (state.facingMode === 'user') {
+      ctx.translate(outW, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(video, sx, sy, cw, ch, 0, 0, outW, outH);
+    ctx.restore();
+  }
+
+  // 像素级美颜、肤色、滤镜与曝光
+  function applyPixelPipeline(ctx, w, h) {
+    const workCanvas = ctx.canvas;
+    const needSmooth = state.beauty > 0.5 || state.natural > 0.5;
+    let smoothData = null;
+
+    if (needSmooth) {
+      const sw = Math.max(8, Math.round(w / 5));
+      const sh = Math.max(8, Math.round(h / 5));
+
+      if (smoothSmall.width !== sw || smoothSmall.height !== sh) {
+        smoothSmall.width = sw;
+        smoothSmall.height = sh;
+      }
+      const sctx = smoothSmall.getContext('2d');
+      sctx.clearRect(0, 0, sw, sh);
+      sctx.imageSmoothingEnabled = true;
+      sctx.drawImage(workCanvas, 0, 0, w, h, 0, 0, sw, sh);
+
+      if (smoothFull.width !== w || smoothFull.height !== h) {
+        smoothFull.width = w;
+        smoothFull.height = h;
+      }
+      const fctx = smoothFull.getContext('2d');
+      fctx.clearRect(0, 0, w, h);
+      fctx.imageSmoothingEnabled = true;
+
+      if (supportsCanvasFilter) {
+        const blurPx = Math.max(0.8, Math.min(4, w * 0.003));
+        fctx.filter = `blur(${blurPx.toFixed(1)}px)`;
+      }
+      fctx.drawImage(smoothSmall, 0, 0, sw, sh, 0, 0, w, h);
+      if (supportsCanvasFilter) fctx.filter = 'none';
+
+      smoothData = fctx.getImageData(0, 0, w, h).data;
+    }
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+
+    const p = filterParams[state.filterKey] || null;
+    const hue = p ? (p.hue || 0) : 0;
+    const rad = hue * Math.PI / 180;
+    const cosA = Math.cos(rad);
+    const sinA = Math.sin(rad);
+    const hasHue = Math.abs(hue) > 0.001;
+
+    const hm = [
+      0.213 + cosA * 0.787 - sinA * 0.213, 0.715 - cosA * 0.715 - sinA * 0.715, 0.072 - cosA * 0.072 + sinA * 0.928,
+      0.213 - cosA * 0.213 + sinA * 0.143, 0.715 + cosA * 0.285 + sinA * 0.140, 0.072 - cosA * 0.072 - sinA * 0.283,
+      0.213 - cosA * 0.213 - sinA * 0.787, 0.715 - cosA * 0.715 + sinA * 0.715, 0.072 + cosA * 0.928 + sinA * 0.072
+    ];
+
+    const expMul = Math.pow(2, state.exposure);
+    const br = (p ? (p.brightness ?? 1) : 1) * expMul;
+    const ct = p ? (p.contrast ?? 1) : 1;
+    const sat = p ? (p.saturation ?? 1) : 1;
+    const sep = p ? (p.sepia ?? 0) : 0;
+
+    const beauty = state.beauty / 100;
+    const natural = state.natural / 100;
+    const skinTone = state.skinTone / 50; // -1 冷白 ~ +1 暖润
+
+    for (let i = 0; i < data.length; i += 4) {
+      const rr = data[i];
+      const gg = data[i + 1];
+      const bb = data[i + 2];
+
+      let r = rr, g = gg, b = bb;
+
+      // YCbCr 肤色软掩码（基于原始像素，避免滤镜干扰）
+      const Y0 = 0.299 * rr + 0.587 * gg + 0.114 * bb;
+      const Cb = 128 - 0.168736 * rr - 0.331264 * gg + 0.5 * bb;
+      const Cr = 128 + 0.5 * rr - 0.418688 * gg - 0.081312 * bb;
+
+      let wY = 1;
+      if (Y0 < 55) wY = Math.max(0, (Y0 - 25) / 30);
+      else if (Y0 > 238) wY = Math.max(0, (255 - Y0) / 17);
+
+      let wCb = 0;
+      if (Cb > 78 && Cb < 128) wCb = 1;
+      else if (Cb > 70 && Cb <= 78) wCb = (Cb - 70) / 8;
+      else if (Cb >= 128 && Cb < 138) wCb = (138 - Cb) / 10;
+
+      let wCr = 0;
+      if (Cr > 134 && Cr < 172) wCr = 1;
+      else if (Cr > 124 && Cr <= 134) wCr = (Cr - 124) / 10;
+      else if (Cr >= 172 && Cr < 186) wCr = (186 - Cr) / 14;
+
+      let skin = wY * wCb * wCr;
+
+      // 强烈红唇/红边缘保护，避免把嘴唇过度磨平
+      if (skin > 0 && Cr > 166 && (rr - gg) > 60) skin *= 0.35;
+
+      // 磨皮 + 自然美颜：平滑层 + 原图差异边缘保护
+      if (smoothData) {
+        const sr = smoothData[i];
+        const sg = smoothData[i + 1];
+        const sb = smoothData[i + 2];
+
+        const diff = Math.abs(rr - sr) + Math.abs(gg - sg) + Math.abs(bb - sb);
+        const edge = Math.min(1, diff / 85);
+
+        const bMix = beauty * 0.72 * skin * (1 - edge * 0.88);
+        const nMix = natural * 0.22 * skin * (1 - edge * 0.80);
+        const mix = Math.min(0.85, bMix + nMix);
+
+        if (mix > 0) {
+          r = rr + (sr - rr) * mix;
+          g = gg + (sg - gg) * mix;
+          b = bb + (sb - bb) * mix;
+        }
+
+        // 自然美颜：只对肤色区轻提亮、减暗沉
+        if (natural > 0 && skin > 0) {
+          const lift = 1 + natural * skin * (1 - edge * 0.5) * 0.07;
+          r *= lift;
+          g *= lift;
+          b *= lift;
+        }
+      }
+
+      // 肤色调节：负值偏冷白，正值偏暖润
+      if (Math.abs(skinTone) > 0.001) {
+        const tw = Math.max(skin, 0.12);
+        if (skinTone > 0) {
+          r += skinTone * 15 * tw;
+          g += skinTone * 5 * tw;
+          b -= skinTone * 8 * tw;
+        } else {
+          const c = -skinTone;
+          r -= c * 4 * tw;
+          g -= c * 1.5 * tw;
+          b += c * 13 * tw;
+        }
+      }
+
+      // 原滤镜
+      if (hasHue) {
+        const nr = hm[0] * r + hm[1] * g + hm[2] * b;
+        const ng = hm[3] * r + hm[4] * g + hm[5] * b;
+        const nb = hm[6] * r + hm[7] * g + hm[8] * b;
+        r = nr; g = ng; b = nb;
+      }
+
+      if (sat !== 1) {
+        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = luma + (r - luma) * sat;
+        g = luma + (g - luma) * sat;
+        b = luma + (b - luma) * sat;
+      }
+
+      if (sep > 0) {
+        const sr2 = 0.393 * r + 0.769 * g + 0.189 * b;
+        const sg2 = 0.349 * r + 0.686 * g + 0.168 * b;
+        const sb2 = 0.272 * r + 0.534 * g + 0.131 * b;
+        r = r * (1 - sep) + sr2 * sep;
+        g = g * (1 - sep) + sg2 * sep;
+        b = b * (1 - sep) + sb2 * sep;
+      }
+
+      // 曝光与基础亮度
+      if (br !== 1) {
+        r *= br;
+        g *= br;
+        b *= br;
+      }
+
+      // 对比度
+      if (ct !== 1) {
+        r = (r - 128) * ct + 128;
+        g = (g - 128) * ct + 128;
+        b = (b - 128) * ct + 128;
+      }
+
+      data[i] = r < 0 ? 0 : r > 255 ? 255 : r;
+      data[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
+      data[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+  }
+
+  // 柔光 / 人像光影 / 电影感光影（预览与成片共用同一叠加层）
+  function drawLightOverlays(ctx, w, h) {
+    const maxDim = Math.max(w, h);
+
+    // 柔光效果
+    if (state.softLight > 0.5) {
+      const a = Math.min(0.65, (state.softLight / 100) * 0.55);
+      const g = ctx.createRadialGradient(w * 0.5, h * 0.4, 0, w * 0.5, h * 0.4, maxDim * 0.72);
+      g.addColorStop(0, `rgba(255,246,228,${a})`);
+      g.addColorStop(0.55, `rgba(255,240,210,${a * 0.35})`);
+      g.addColorStop(1, 'rgba(255,240,210,0)');
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // 人像光影
+    if (state.portraitLight > 0.5) {
+      const p = state.portraitLight / 100;
+
+      let g = ctx.createRadialGradient(w * 0.5, h * 0.38, 0, w * 0.5, h * 0.38, maxDim * 0.55);
+      g.addColorStop(0, `rgba(255,232,190,${p * 0.28})`);
+      g.addColorStop(0.6, `rgba(255,220,170,${p * 0.10})`);
+      g.addColorStop(1, 'rgba(255,220,170,0)');
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      g = ctx.createRadialGradient(w * 0.5, h * 0.45, Math.min(w, h) * 0.22, w * 0.5, h * 0.45, maxDim * 0.72);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, `rgba(0,0,0,${p * 0.42})`);
+
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      ctx.restore();
+    }
+
+    // 电影感光影
+    if (state.cinematic > 0.5) {
+      const c = state.cinematic / 100;
+
+      // 暗角
+      let g = ctx.createRadialGradient(w * 0.5, h * 0.46, Math.min(w, h) * 0.18, w * 0.5, h * 0.46, maxDim * 0.75);
+      g.addColorStop(0, 'rgba(0,0,0,0)');
+      g.addColorStop(1, `rgba(0,0,0,${c * 0.48})`);
+
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // 顶部暖金高光
+      g = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+      g.addColorStop(0, `rgba(255,196,110,${c * 0.20})`);
+      g.addColorStop(1, 'rgba(255,196,110,0)');
+
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // 底部冷调阴影
+      g = ctx.createLinearGradient(0, h * 0.4, 0, h);
+      g.addColorStop(0, 'rgba(20,50,85,0)');
+      g.addColorStop(1, `rgba(15,40,75,${c * 0.28})`);
+
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      // 电影分离色调
+      g = ctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, `rgba(255,190,105,${c * 0.16})`);
+      g.addColorStop(1, `rgba(15,55,90,${c * 0.22})`);
+
+      ctx.globalCompositeOperation = 'soft-light';
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.restore();
     }
   }
 
+  // 统一处理一帧：预览与成片共用
+  function processFrameToContext(ctx, video, w, h) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.filter = 'none';
+    ctx.clearRect(0, 0, w, h);
+
+    const needPixel =
+      state.beauty > 0.5 ||
+      state.natural > 0.5 ||
+      Math.abs(state.skinTone) > 0.5 ||
+      !supportsCanvasFilter;
+
+    if (needPixel) {
+      drawVideoCover(ctx, video, w, h);
+      applyPixelPipeline(ctx, w, h);
+    } else {
+      ctx.save();
+      ctx.filter = buildCssFilterString();
+      drawVideoCover(ctx, video, w, h);
+      ctx.restore();
+    }
+
+    drawLightOverlays(ctx, w, h);
+    ctx.restore();
+  }
+
+  /* ================= 实时预览循环 ================= */
+  function computePreviewSize() {
+    const stage = document.getElementById('camStage');
+    const rect = stage.getBoundingClientRect();
+    let aspect = (rect.width > 0 && rect.height > 0) ? rect.width / rect.height : 0.75;
+    state.previewAspect = aspect;
+
+    let w, h;
+    if (aspect >= 1) {
+      w = PREVIEW_MAX_SIDE;
+      h = Math.round(PREVIEW_MAX_SIDE / aspect);
+    } else {
+      h = PREVIEW_MAX_SIDE;
+      w = Math.round(PREVIEW_MAX_SIDE * aspect);
+    }
+    return { w: Math.max(120, w), h: Math.max(120, h) };
+  }
+
+  function renderPreviewFrame() {
+    if (!state.stream || state.showingPhoto) return;
+
+    const video = document.getElementById('camVideo');
+    if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+
+    const { w, h } = computePreviewSize();
+    const canvas = document.getElementById('camPreview');
+
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+
+    const ctx = canvas.getContext('2d');
+    processFrameToContext(ctx, video, w, h);
+  }
+
+  function previewLoop(ts) {
+    if (!previewRunning) return;
+
+    if (ts - lastPreviewTs >= PREVIEW_INTERVAL) {
+      lastPreviewTs = ts;
+      try {
+        renderPreviewFrame();
+      } catch (err) {}
+    }
+
+    previewRAF = requestAnimationFrame(previewLoop);
+  }
+
+  function startPreviewLoop() {
+    if (previewRunning) return;
+    previewRunning = true;
+    lastPreviewTs = 0;
+    previewRAF = requestAnimationFrame(previewLoop);
+  }
+
+  function stopPreviewLoop() {
+    previewRunning = false;
+    if (previewRAF) cancelAnimationFrame(previewRAF);
+    previewRAF = null;
+  }
+
+  /* ================= 摄像头控制 ================= */
   function stopStream() {
     if (state.stream) {
       state.stream.getTracks().forEach(t => t.stop());
@@ -532,50 +1319,55 @@
   async function startCameraStream() {
     const video = document.getElementById('camVideo');
     const errBox = document.getElementById('camError');
+    const preview = document.getElementById('camPreview');
     const desired = state.facingMode;
 
     stopStream();
     errBox.style.display = 'none';
-    video.classList.add('active');
+    errBox.innerHTML = '';
+    preview.classList.add('active');
 
     let stream = null;
 
-    // 1. 强制指定后置/前置摄像头
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { exact: desired } }
-      });
-    } catch (e1) {
-      // 2. 退回 ideal 模式
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        throw new Error('unsupported');
+      }
+
       try {
         stream = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: { facingMode: { ideal: desired } }
+          video: { facingMode: { exact: desired } }
         });
-      } catch (e2) {
-        // 3. 最后尝试通过设备列表找后置/前置
+      } catch (e1) {
         try {
-          const devices = await navigator.mediaDevices.enumerateDevices();
-          const cams = devices.filter(d => d.kind === 'videoinput');
-          let target = cams[0];
-          if (desired === 'environment') {
-            target = cams.find(c => /back|rear|environment|后/i.test(c.label)) || cams[cams.length - 1];
-          } else {
-            target = cams.find(c => /front|user|前/i.test(c.label)) || cams[0];
-          }
-          if (target) {
-            stream = await navigator.mediaDevices.getUserMedia({
-              audio: false,
-              video: { deviceId: { exact: target.deviceId } }
-            });
-          }
-        } catch (e3) {}
+          stream = await navigator.mediaDevices.getUserMedia({
+            audio: false,
+            video: { facingMode: { ideal: desired } }
+          });
+        } catch (e2) {
+          try {
+            const devices = await navigator.mediaDevices.enumerateDevices();
+            const cams = devices.filter(d => d.kind === 'videoinput');
+            let target = cams[0];
+            if (desired === 'environment') {
+              target = cams.find(c => /back|rear|environment|后/i.test(c.label)) || cams[cams.length - 1];
+            } else {
+              target = cams.find(c => /front|user|前/i.test(c.label)) || cams[0];
+            }
+            if (target) {
+              stream = await navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: { deviceId: { exact: target.deviceId } }
+              });
+            }
+          } catch (e3) {}
+        }
       }
-    }
+    } catch (err) {}
 
     if (!stream) {
-      video.classList.remove('active');
+      preview.classList.remove('active');
       errBox.style.display = 'block';
       errBox.innerHTML = '无法打开摄像头<br><small>请允许摄像头权限，或使用手机自带浏览器打开。</small>';
       return;
@@ -583,206 +1375,474 @@
 
     state.stream = stream;
     video.srcObject = stream;
-    video.classList.toggle('mirror', desired === 'user');
-    video.style.filter = state.filterCSS;
     await video.play().catch(() => {});
   }
 
-  async function openCamera() {
-    const modal = document.getElementById('cameraModal');
+  /* ================= 界面状态 ================= */
+  function clearBurstPhotos() {
+    state.burstPhotos.forEach(p => {
+      if (p && p.url) URL.revokeObjectURL(p.url);
+    });
+    state.burstPhotos = [];
+    state.burstIndex = 0;
+    const strip = document.getElementById('burstStrip');
+    strip.innerHTML = '';
+    strip.style.display = 'none';
+  }
+
+  function revokePhotoURL() {
+    if (state.photoObjectURL) {
+      URL.revokeObjectURL(state.photoObjectURL);
+      state.photoObjectURL = '';
+    }
+  }
+
+  function setToolsDisabled(disabled) {
+    document.getElementById('camTools').classList.toggle('disabled', disabled);
+    document.getElementById('camFilters').classList.toggle('disabled', disabled);
+  }
+
+  function resetCameraUI() {
     const photo = document.getElementById('camPhoto');
+    const preview = document.getElementById('camPreview');
     const saveBtn = document.getElementById('saveBtn');
-    const saveHint = document.getElementById('saveHint');
     const retakeBtn = document.getElementById('retakeBtn');
     const shutterBtn = document.getElementById('shutterBtn');
+    const burstStrip = document.getElementById('burstStrip');
+    const countdownBox = document.getElementById('countdownDisplay');
+    const focusBox = document.getElementById('focusBox');
 
-    modal.style.display = 'flex';
     photo.style.display = 'none';
     photo.classList.remove('active');
+
+    preview.classList.add('active');
+    state.showingPhoto = false;
+
     saveBtn.style.display = 'none';
-    saveHint.style.display = 'none';
     retakeBtn.style.display = 'none';
     shutterBtn.style.display = 'inline-block';
+    shutterBtn.disabled = false;
 
+    burstStrip.style.display = 'none';
+    countdownBox.style.display = 'none';
+    focusBox.style.display = 'none';
+
+    setToolsDisabled(false);
+    toggleProPanel(false);
+    updateGridVisibility();
+  }
+
+  async function openCamera() {
+    state.session++;
+    const modal = document.getElementById('cameraModal');
+    modal.style.display = 'flex';
+
+    clearBurstPhotos();
+    revokePhotoURL();
+    state.photoBlob = null;
+    state.photoFile = null;
+    state.photoObjectURL = '';
+
+    resetCameraUI();
     await startCameraStream();
+
+    if (state.stream) {
+      startPreviewLoop();
+    } else {
+      stopPreviewLoop();
+    }
   }
 
   async function switchCamera() {
-    state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
-    const photo = document.getElementById('camPhoto');
-    const saveBtn = document.getElementById('saveBtn');
-    const saveHint = document.getElementById('saveHint');
-    const retakeBtn = document.getElementById('retakeBtn');
-    const shutterBtn = document.getElementById('shutterBtn');
+    if (state.capturing) return;
+    state.session++;
 
-    photo.style.display = 'none';
-    photo.classList.remove('active');
-    saveBtn.style.display = 'none';
-    saveHint.style.display = 'none';
-    retakeBtn.style.display = 'none';
-    shutterBtn.style.display = 'inline-block';
+    stopPreviewLoop();
+    stopStream();
+    clearBurstPhotos();
+    revokePhotoURL();
+    state.photoBlob = null;
+    state.photoFile = null;
+    state.photoObjectURL = '';
+
+    state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+    resetCameraUI();
 
     showToast(state.facingMode === 'user' ? '已切换：前置自拍' : '已切换：后置拍摄');
+
     await startCameraStream();
+    if (state.stream) startPreviewLoop();
   }
 
-  function selectFilter(key, btn) {
-    state.filterKey = key;
-    state.filterCSS = filterMap[key] || 'none';
-    document.querySelectorAll('#camFilters .chip').forEach(c => c.classList.remove('active'));
-    if (btn) btn.classList.add('active');
+  function closeCamera() {
+    state.session++;
+    state.capturing = false;
+
+    stopPreviewLoop();
+    stopStream();
+
     const video = document.getElementById('camVideo');
-    if (video) video.style.filter = state.filterCSS;
-  }
+    video.srcObject = null;
 
-  function applyCanvasFilter(ctx, w, h, key) {
-    const p = filterParams[key];
-    if (!p) return;
-    const imgData = ctx.getImageData(0, 0, w, h);
-    const data = imgData.data;
-    const rad = (p.hue || 0) * Math.PI / 180;
-    const cosA = Math.cos(rad), sinA = Math.sin(rad);
-    const hasHue = Math.abs(p.hue || 0) > 0.001;
-    const hm = [
-      0.213 + cosA * 0.787 - sinA * 0.213, 0.715 - cosA * 0.715 - sinA * 0.715, 0.072 - cosA * 0.072 + sinA * 0.928,
-      0.213 - cosA * 0.213 + sinA * 0.143, 0.715 + cosA * 0.285 + sinA * 0.140, 0.072 - cosA * 0.072 - sinA * 0.283,
-      0.213 - cosA * 0.213 - sinA * 0.787, 0.715 - cosA * 0.715 + sinA * 0.715, 0.072 + cosA * 0.928 + sinA * 0.072
-    ];
-    const br = p.brightness ?? 1, ct = p.contrast ?? 1, sat = p.saturation ?? 1, sep = p.sepia ?? 0;
-    for (let i = 0; i < data.length; i += 4) {
-      let r = data[i], g = data[i+1], b = data[i+2];
-      if (hasHue) {
-        const nr = hm[0]*r + hm[1]*g + hm[2]*b;
-        const ng = hm[3]*r + hm[4]*g + hm[5]*b;
-        const nb = hm[6]*r + hm[7]*g + hm[8]*b;
-        r = nr; g = ng; b = nb;
-      }
-      if (sat !== 1) {
-        const luma = 0.2126*r + 0.7152*g + 0.0722*b;
-        r = luma + (r - luma)*sat; g = luma + (g - luma)*sat; b = luma + (b - luma)*sat;
-      }
-      if (sep > 0) {
-        const sr = 0.393*r + 0.769*g + 0.189*b;
-        const sg = 0.349*r + 0.686*g + 0.168*b;
-        const sb = 0.272*r + 0.534*g + 0.131*b;
-        r = r*(1-sep) + sr*sep; g = g*(1-sep) + sg*sep; b = b*(1-sep) + sb*sep;
-      }
-      r *= br; g *= br; b *= br;
-      r = (r - 128)*ct + 128; g = (g - 128)*ct + 128; b = (b - 128)*ct + 128;
-      data[i] = r < 0 ? 0 : r > 255 ? 255 : r;
-      data[i+1] = g < 0 ? 0 : g > 255 ? 255 : g;
-      data[i+2] = b < 0 ? 0 : b > 255 ? 255 : b;
-    }
-    ctx.putImageData(imgData, 0, 0);
-  }
-
-  function setCapturedPhoto(blob) {
-    const video = document.getElementById('camVideo');
-    const photo = document.getElementById('camPhoto');
-    const saveBtn = document.getElementById('saveBtn');
-    const saveHint = document.getElementById('saveHint');
-    const retakeBtn = document.getElementById('retakeBtn');
-    const shutterBtn = document.getElementById('shutterBtn');
-
+    clearBurstPhotos();
     revokePhotoURL();
+    state.photoBlob = null;
+    state.photoFile = null;
+    state.photoObjectURL = '';
+
+    resetCameraUI();
+
+    state.lightInCam = false;
+    document.getElementById('toggleLightBtn').textContent = '开补光';
+    document.getElementById('cameraModal').style.background = '#050505';
+  }
+
+  /* ================= 点击画面对焦 + 测光 ================= */
+  function handleStageTap(e) {
+    if (state.showingPhoto || !state.stream) return;
+    if (e.target.closest && (e.target.closest('#proPanel') || e.target.closest('#burstStrip'))) return;
+
+    const stage = document.getElementById('camStage');
+    const rect = stage.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const y = (e.clientY - rect.top) / rect.height;
+
+    if (x < 0 || x > 1 || y < 0 || y > 1) return;
+
+    const box = document.getElementById('focusBox');
+    const bx = e.clientX - rect.left - 36;
+    const by = e.clientY - rect.top - 36;
+    box.style.left = bx + 'px';
+    box.style.top = by + 'px';
+    box.style.display = 'block';
+    box.classList.remove('anim');
+    void box.offsetWidth;
+    box.classList.add('anim');
+
+    // 尝试触发硬件单次对焦（支持的浏览器/设备才会生效）
+    try {
+      const track = state.stream && state.stream.getVideoTracks
+        ? state.stream.getVideoTracks()[0]
+        : null;
+      if (track && track.getCapabilities) {
+        const caps = track.getCapabilities();
+        if (caps.focusMode && caps.focusMode.includes('single-shot')) {
+          track.applyConstraints({ advanced: [{ focusMode: 'single-shot' }] }).catch(() => {});
+        }
+      }
+    } catch (err) {}
+
+    // 基于点击区域做真实测光，联动曝光参数
+    let msg = '已对焦测光';
+    try {
+      const canvas = document.getElementById('camPreview');
+      const ctx = canvas.getContext('2d');
+      const cw = canvas.width;
+      const ch = canvas.height;
+
+      if (cw > 0 && ch > 0) {
+        const px = Math.round(x * cw);
+        const py = Math.round(y * ch);
+        const rw = Math.max(8, Math.round(cw * 0.08));
+        const rh = Math.max(8, Math.round(ch * 0.08));
+        const sx = Math.max(0, Math.min(cw - rw, px - Math.floor(rw / 2)));
+        const sy = Math.max(0, Math.min(ch - rh, py - Math.floor(rh / 2)));
+
+        const data = ctx.getImageData(sx, sy, rw, rh).data;
+        let sum = 0;
+        const count = data.length / 4;
+
+        for (let i = 0; i < data.length; i += 4) {
+          sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        }
+
+        const avg = sum / Math.max(1, count);
+        const ratio = 128 / Math.max(18, avg);
+        let delta = Math.log2(ratio);
+        delta = clamp(delta, -1.5, 1.5);
+
+        const newExp = clamp(state.exposure + delta * 0.55, -2, 2);
+        if (Math.abs(newExp - state.exposure) > 0.04) {
+          setExposure(newExp);
+          msg += ` · 曝光 ${state.exposure > 0 ? '+' : ''}${state.exposure.toFixed(1)}EV`;
+        }
+      }
+    } catch (err) {}
+
+    showToast(msg);
+
+    clearTimeout(window.__focusTimer);
+    window.__focusTimer = setTimeout(() => {
+      box.style.display = 'none';
+    }, 1200);
+  }
+
+  /* ================= 拍照 / 连拍 / 成片 ================= */
+  async function captureFrameBlob() {
+    const video = document.getElementById('camVideo');
+    if (!video.videoWidth || !video.videoHeight) {
+      throw new Error('video not ready');
+    }
+
+    let aspect = state.previewAspect || 0.75;
+    if (!aspect || !isFinite(aspect)) {
+      const r = document.getElementById('camStage').getBoundingClientRect();
+      aspect = (r.width > 0 && r.height > 0) ? r.width / r.height : 0.75;
+    }
+
+    let w, h;
+    if (aspect >= 1) {
+      w = OUTPUT_MAX_SIDE;
+      h = Math.round(OUTPUT_MAX_SIDE / aspect);
+    } else {
+      h = OUTPUT_MAX_SIDE;
+      w = Math.round(OUTPUT_MAX_SIDE * aspect);
+    }
+
+    w -= w % 2;
+    h -= h % 2;
+    w = Math.max(2, w);
+    h = Math.max(2, h);
+
+    captureCanvas.width = w;
+    captureCanvas.height = h;
+
+    const ctx = captureCanvas.getContext('2d');
+    processFrameToContext(ctx, video, w, h);
+
+    return await new Promise((resolve, reject) => {
+      captureCanvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error('toBlob failed'));
+      }, 'image/jpeg', 0.92);
+    });
+  }
+
+  function setCapturedSingle(blob) {
+    stopPreviewLoop();
+    clearBurstPhotos();
+    revokePhotoURL();
+
     state.photoBlob = blob;
     state.photoFile = new File([blob], 'flash-selfie-' + Date.now() + '.jpg', { type: 'image/jpeg' });
     state.photoObjectURL = URL.createObjectURL(blob);
 
+    const photo = document.getElementById('camPhoto');
+    const preview = document.getElementById('camPreview');
+    const saveBtn = document.getElementById('saveBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shutterBtn = document.getElementById('shutterBtn');
+    const burstStrip = document.getElementById('burstStrip');
+
     photo.src = state.photoObjectURL;
-    video.classList.remove('active');
-    photo.classList.add('active');
     photo.style.display = 'block';
+    photo.classList.add('active');
+
+    preview.classList.remove('active');
+    state.showingPhoto = true;
 
     saveBtn.style.display = 'inline-block';
-    saveHint.style.display = 'block';
     retakeBtn.style.display = 'inline-block';
     shutterBtn.style.display = 'none';
+    burstStrip.style.display = 'none';
+
+    document.getElementById('focusBox').style.display = 'none';
+    toggleProPanel(false);
+    updateGridVisibility();
+    setToolsDisabled(true);
   }
 
-  function takePhoto() {
-    const video = document.getElementById('camVideo');
-    if (!video.videoWidth || !video.videoHeight) {
-      showToast('画面还没准备好，请稍候');
-      return;
+  function setCapturedBurst(blobs) {
+    stopPreviewLoop();
+    clearBurstPhotos();
+    revokePhotoURL();
+
+    state.burstPhotos = blobs.map((blob, idx) => ({
+      blob,
+      file: new File([blob], `flash-selfie-burst-${idx + 1}-${Date.now()}.jpg`, { type: 'image/jpeg' }),
+      url: URL.createObjectURL(blob)
+    }));
+    state.burstIndex = 0;
+
+    const current = state.burstPhotos[0];
+    state.photoBlob = current.blob;
+    state.photoFile = current.file;
+    state.photoObjectURL = current.url;
+
+    const photo = document.getElementById('camPhoto');
+    const preview = document.getElementById('camPreview');
+    const saveBtn = document.getElementById('saveBtn');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shutterBtn = document.getElementById('shutterBtn');
+    const strip = document.getElementById('burstStrip');
+
+    photo.src = current.url;
+    photo.style.display = 'block';
+    photo.classList.add('active');
+
+    preview.classList.remove('active');
+    state.showingPhoto = true;
+
+    strip.innerHTML = '';
+    state.burstPhotos.forEach((p, idx) => {
+      const img = document.createElement('img');
+      img.src = p.url;
+      if (idx === 0) img.classList.add('selected');
+      img.onclick = (ev) => {
+        ev.stopPropagation();
+        selectBurstPhoto(idx);
+      };
+      strip.appendChild(img);
+    });
+    strip.style.display = 'flex';
+
+    saveBtn.style.display = 'inline-block';
+    retakeBtn.style.display = 'inline-block';
+    shutterBtn.style.display = 'none';
+
+    document.getElementById('focusBox').style.display = 'none';
+    toggleProPanel(false);
+    updateGridVisibility();
+    setToolsDisabled(true);
+  }
+
+  function selectBurstPhoto(idx) {
+    const p = state.burstPhotos[idx];
+    if (!p) return;
+
+    state.burstIndex = idx;
+    state.photoBlob = p.blob;
+    state.photoFile = p.file;
+    state.photoObjectURL = p.url;
+
+    document.getElementById('camPhoto').src = p.url;
+
+    document.querySelectorAll('#burstStrip img').forEach((img, i) => {
+      img.classList.toggle('selected', i === idx);
+    });
+  }
+
+  async function takePhoto() {
+    if (state.capturing) return;
+
+    state.capturing = true;
+    const session = state.session;
+    const shutterBtn = document.getElementById('shutterBtn');
+    shutterBtn.disabled = true;
+    toggleProPanel(false);
+
+    const countdownBox = document.getElementById('countdownDisplay');
+
+    try {
+      if (state.countdown > 0) {
+        countdownBox.style.display = 'flex';
+        for (let i = state.countdown; i >= 1; i--) {
+          if (session !== state.session) return;
+          countdownBox.textContent = i;
+          await sleep(1000);
+        }
+        countdownBox.style.display = 'none';
+        if (session !== state.session) return;
+      }
+
+      if (state.burstCount > 1) {
+        const blobs = [];
+        for (let i = 0; i < state.burstCount; i++) {
+          if (session !== state.session) return;
+          showToast(`连拍中 ${i + 1}/${state.burstCount}`);
+          await sleep(30);
+          const blob = await captureFrameBlob();
+          blobs.push(blob);
+          if (i < state.burstCount - 1) await sleep(280);
+        }
+        if (session !== state.session) return;
+        setCapturedBurst(blobs);
+      } else {
+        showToast('正在处理照片...');
+        await sleep(30);
+        const blob = await captureFrameBlob();
+        if (session !== state.session) return;
+        setCapturedSingle(blob);
+      }
+    } catch (err) {
+      showToast('画面尚未就绪，请稍候再拍');
+    } finally {
+      countdownBox.style.display = 'none';
+      shutterBtn.disabled = false;
+      state.capturing = false;
     }
-    const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth;
-    canvas.height = video.videoHeight;
-    const ctx = canvas.getContext('2d');
-
-    ctx.save();
-    if (state.facingMode === 'user') {
-      ctx.translate(canvas.width, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-    ctx.restore();
-
-    applyCanvasFilter(ctx, canvas.width, canvas.height, state.filterKey);
-
-    canvas.toBlob((blob) => {
-      if (!blob) { showToast('拍照失败，请重试'); return; }
-      setCapturedPhoto(blob);
-    }, 'image/jpeg', 0.92);
   }
 
   function retakePhoto() {
+    if (state.capturing) return;
+
+    clearBurstPhotos();
+    revokePhotoURL();
+    state.photoBlob = null;
+    state.photoFile = null;
+
+    resetCameraUI();
+
     const video = document.getElementById('camVideo');
-    const photo = document.getElementById('camPhoto');
-    document.getElementById('saveBtn').style.display = 'none';
-    document.getElementById('saveHint').style.display = 'none';
-    document.getElementById('retakeBtn').style.display = 'none';
-    document.getElementById('shutterBtn').style.display = 'inline-block';
-    photo.style.display = 'none';
-    photo.classList.remove('active');
-    video.classList.add('active');
+    if (state.stream) {
+      video.play().catch(() => {});
+      startPreviewLoop();
+    }
   }
 
   async function saveToPhone() {
-    if (!state.photoBlob || !state.photoFile) return;
-    const file = state.photoFile;
+    if (!state.photoBlob || !state.photoFile) {
+      showToast('请先拍摄照片');
+      return;
+    }
+
+    const files = state.burstPhotos.length > 1
+      ? state.burstPhotos.map(p => p.file)
+      : [state.photoFile];
+
     if (navigator.share && navigator.canShare) {
       try {
-        if (navigator.canShare({ files: [file] })) {
-          await navigator.share({ files: [file], title: '闪光自拍', text: '我的闪光自拍' });
+        if (files.length > 1 && navigator.canShare({ files })) {
+          await navigator.share({
+            files,
+            title: '闪光自拍连拍',
+            text: '我的闪光自拍'
+          });
+          showToast('已调起系统分享（连拍照片）');
+          return;
+        }
+        if (navigator.canShare({ files: [state.photoFile] })) {
+          await navigator.share({
+            files: [state.photoFile],
+            title: '闪光自拍',
+            text: '我的闪光自拍'
+          });
+          showToast('已调起系统分享，可选择相册或微信');
           return;
         }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
+
     try {
       const a = document.createElement('a');
       a.href = state.photoObjectURL;
-      a.download = state.photoFile.name;
+      a.download = state.photoFile.name || 'flash-selfie.jpg';
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('已开始下载，也可长按照片保存');
-    } catch (e) {
+      showToast('已开始下载，也可长按画面中的照片保存');
+    } catch (err) {
       showToast('请长按画面中的照片保存');
     }
-  }
-
-  function closeCamera() {
-    document.getElementById('cameraModal').style.display = 'none';
-    stopStream();
-    document.getElementById('camVideo').srcObject = null;
-    document.getElementById('saveBtn').style.display = 'none';
-    document.getElementById('saveHint').style.display = 'none';
-    document.getElementById('retakeBtn').style.display = 'none';
-    document.getElementById('shutterBtn').style.display = 'inline-block';
-    state.lightInCam = false;
-    document.getElementById('toggleLightBtn').textContent = '开补光';
-    document.getElementById('cameraModal').style.background = '#050505';
-    revokePhotoURL();
   }
 
   function toggleLightInCam() {
     state.lightInCam = !state.lightInCam;
     const btn = document.getElementById('toggleLightBtn');
     const modal = document.getElementById('cameraModal');
+
     if (state.lightInCam) {
       modal.style.background = state.color;
       btn.textContent = '关补光';
@@ -791,6 +1851,13 @@
       btn.textContent = '开补光';
     }
   }
+
+  /* ================= 事件绑定与初始化 ================= */
+  document.getElementById('camStage').addEventListener('click', handleStageTap);
+
+  window.addEventListener('resize', () => {
+    // 下一帧会自动按舞台比例重新计算预览尺寸
+  });
 
   updatePreview();
 </script>
