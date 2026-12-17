@@ -15,36 +15,26 @@
     --muted: #a3a3a3;
     --border: rgba(212, 175, 55, 0.3);
     --light-color: #fff5e6;
-    --light-level: 0.85;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    overflow-x: hidden;
-    line-height: 1.6;
+    background: var(--bg); color: var(--text); overflow-x: hidden; line-height: 1.6;
   }
   body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
     background:
       radial-gradient(circle at 20% 10%, rgba(212,175,55,0.16), transparent 35%),
       radial-gradient(circle at 85% 30%, rgba(247,224,139,0.08), transparent 30%),
       radial-gradient(circle at 50% 95%, rgba(154,116,32,0.12), transparent 40%);
-    pointer-events: none;
-    z-index: -1;
   }
   .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 20px; }
 
   header {
     position: sticky; top: 0; z-index: 40;
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    background: rgba(7,7,7,0.78);
-    border-bottom: 1px solid rgba(212,175,55,0.15);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    background: rgba(7,7,7,0.78); border-bottom: 1px solid rgba(212,175,55,0.15);
   }
   .nav { height: 64px; display: flex; align-items: center; justify-content: space-between; }
   .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: 1px; font-size: 17px; }
@@ -54,25 +44,20 @@
     box-shadow: 0 0 18px rgba(212,175,55,0.65);
   }
   .nav-links { display: flex; gap: 24px; font-size: 14px; }
-  .nav-links a { color: var(--muted); text-decoration: none; transition: .25s; }
-  .nav-links a:hover { color: var(--gold-light); }
+  .nav-links a { color: var(--muted); text-decoration: none; }
   .nav-btn {
-    padding: 8px 18px; border-radius: 999px;
-    border: 1px solid var(--gold); background: transparent;
-    color: var(--gold-light); text-decoration: none; font-size: 13px; font-weight: 600;
-    cursor: pointer; transition: .25s;
+    padding: 8px 18px; border-radius: 999px; border: 1px solid var(--gold);
+    background: transparent; color: var(--gold-light); font-size: 13px; font-weight: 600; cursor: pointer;
   }
-  .nav-btn:hover { background: var(--gold); color: #000; box-shadow: 0 0 20px rgba(212,175,55,0.45); }
 
   .hero { padding: 70px 0 56px; display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 44px; align-items: center; }
   .badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 14px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
     border: 1px solid var(--border); background: rgba(212,175,55,0.08);
-    color: var(--gold-light); font-size: 12px; letter-spacing: 1px; margin-bottom: 18px;
+    color: var(--gold-light); font-size: 12px; margin-bottom: 18px;
   }
   .badge span { width: 7px; height: 7px; border-radius: 50%; background: var(--gold-light); box-shadow: 0 0 10px var(--gold-light); }
-  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.14; font-weight: 900; letter-spacing: -1px; margin-bottom: 18px; }
+  h1 { font-size: clamp(34px, 6vw, 58px); line-height: 1.14; font-weight: 900; margin-bottom: 18px; }
   .gold-text {
     background: linear-gradient(120deg, #fff3bd 0%, var(--gold) 45%, #b88a22 100%);
     -webkit-background-clip: text; -webkit-text-fill-color: transparent;
@@ -83,22 +68,19 @@
     padding: 14px 28px; border-radius: 999px; border: none; cursor: pointer;
     background: linear-gradient(135deg, #f7e08b, var(--gold) 55%, #a67c1d);
     color: #0a0a0a; font-weight: 800; font-size: 15px;
-    box-shadow: 0 10px 30px rgba(212,175,55,0.35); transition: .25s;
+    box-shadow: 0 10px 30px rgba(212,175,55,0.35);
   }
-  .btn-primary:active { transform: scale(0.97); }
   .btn-ghost {
     padding: 14px 26px; border-radius: 999px; cursor: pointer;
     background: rgba(255,255,255,0.03); color: var(--text);
-    border: 1px solid rgba(255,255,255,0.2); font-weight: 600; font-size: 15px; transition: .25s;
+    border: 1px solid rgba(255,255,255,0.2); font-weight: 600; font-size: 15px;
   }
-  .btn-ghost:active { transform: scale(0.97); border-color: var(--gold); }
 
   .phone-wrap { display: flex; justify-content: center; position: relative; }
   .phone-glow {
     position: absolute; width: 290px; height: 290px; border-radius: 50%;
     background: radial-gradient(circle, rgba(212,175,55,0.34), transparent 68%);
     filter: blur(22px); top: 50%; left: 50%; transform: translate(-50%, -50%);
-    transition: background .3s;
   }
   .phone {
     position: relative; width: 256px; height: 512px; border-radius: 40px;
@@ -111,20 +93,14 @@
     flex: 1; border-radius: 28px; overflow: hidden; position: relative;
     background: radial-gradient(circle at 50% 36%, #3a2e14, #0b0b0b 72%);
     display: flex; flex-direction: column; justify-content: space-between; padding: 16px;
-    transition: background .3s, filter .3s;
   }
   .ring-light {
     width: 114px; height: 114px; border-radius: 50%; margin: 20px auto 0;
     border: 5px solid rgba(247,224,139,0.88);
     box-shadow: 0 0 26px rgba(247,224,139,0.65), inset 0 0 18px rgba(247,224,139,0.45);
-    display: flex; align-items: center; justify-content: center;
-    animation: pulse 3s ease-in-out infinite; transition: .3s;
+    animation: pulse 3s ease-in-out infinite;
   }
-  .ring-light::after { content: ""; width: 68px; height: 68px; border-radius: 50%; border: 1px dashed rgba(255,255,255,0.4); }
-  @keyframes pulse {
-    0%,100% { transform: scale(1); }
-    50% { transform: scale(1.04); }
-  }
+  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
   .screen-top { display: flex; justify-content: space-between; font-size: 11px; color: var(--gold-light); }
   .screen-bottom {
     background: rgba(0,0,0,0.62); border: 1px solid rgba(212,175,55,0.28);
@@ -140,7 +116,6 @@
   .studio-card {
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 24px;
     padding: 26px 20px; max-width: 720px; margin: 0 auto;
-    box-shadow: 0 18px 45px rgba(0,0,0,0.5);
   }
   .studio-card h3 { color: var(--gold-light); font-size: 18px; margin-bottom: 6px; }
   .studio-card .sub { color: var(--muted); font-size: 13px; margin-bottom: 18px; }
@@ -149,13 +124,12 @@
     padding: 12px 6px; border-radius: 14px; cursor: pointer;
     background: #171717; color: #e8e8e8; border: 1px solid rgba(255,255,255,0.12);
     font-size: 13px; font-weight: 600; display: flex; flex-direction: column; align-items: center; gap: 7px;
-    transition: .2s;
   }
-  .color-btn .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.65); box-shadow: 0 0 12px rgba(255,255,255,0.25); }
-  .color-btn.active { border-color: var(--gold-light); background: rgba(212,175,55,0.16); color: var(--gold-light); transform: translateY(-2px); }
+  .color-btn .dot { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.65); }
+  .color-btn.active { border-color: var(--gold-light); background: rgba(212,175,55,0.16); color: var(--gold-light); }
   .slider-row { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-  .slider-row label { font-size: 13px; color: var(--muted); white-space: nowrap; }
-  input[type="range"] { flex: 1; accent-color: var(--gold); height: 6px; }
+  .slider-row label { font-size: 13px; color: var(--muted); }
+  input[type="range"] { flex: 1; accent-color: var(--gold); }
   .level-val { font-size: 13px; color: var(--gold-light); width: 42px; text-align: right; font-weight: 700; }
   .studio-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .studio-actions button { width: 100%; }
@@ -163,13 +137,8 @@
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .card {
     background: var(--bg-card); border: 1px solid var(--border); border-radius: 20px;
-    padding: 24px 20px; transition: .3s; position: relative; overflow: hidden; cursor: pointer;
+    padding: 24px 20px; cursor: pointer;
   }
-  .card::before {
-    content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 2px;
-    background: linear-gradient(90deg, transparent, var(--gold), transparent); opacity: 0.45;
-  }
-  .card:active { transform: scale(0.985); border-color: rgba(247,224,139,0.65); }
   .card-icon {
     width: 42px; height: 42px; border-radius: 12px; margin-bottom: 14px;
     display: flex; align-items: center; justify-content: center;
@@ -191,7 +160,7 @@
   #lightOverlay {
     position: fixed; inset: 0; z-index: 100; display: none;
     flex-direction: column; align-items: center; justify-content: center;
-    background: var(--light-color); color: #1a1a1a; transition: background .25s, opacity .25s;
+    background: var(--light-color); color: #1a1a1a;
   }
   #lightOverlay .close-light {
     position: absolute; top: 18px; right: 18px;
@@ -199,8 +168,7 @@
     padding: 9px 16px; border-radius: 999px; font-size: 14px; cursor: pointer;
   }
   #lightOverlay .light-tip {
-    text-align: center; padding: 14px 20px; border-radius: 18px;
-    background: rgba(0,0,0,0.12); backdrop-filter: blur(6px);
+    text-align: center; padding: 14px 20px; border-radius: 18px; background: rgba(0,0,0,0.12);
   }
   #lightOverlay .light-tip h2 { font-size: 22px; margin-bottom: 4px; }
   #lightOverlay .light-tip p { font-size: 13px; opacity: 0.72; }
@@ -211,21 +179,19 @@
   }
   .cam-top {
     height: 56px; display: flex; align-items: center; justify-content: space-between;
-    padding: 0 16px; background: rgba(10,10,10,0.92); border-bottom: 1px solid rgba(212,175,55,0.22);
+    padding: 0 12px; background: rgba(10,10,10,0.92); border-bottom: 1px solid rgba(212,175,55,0.22);
   }
-  .cam-top .title { font-weight: 700; color: var(--gold-light); font-size: 15px; }
+  .cam-top .title { font-weight: 700; color: var(--gold-light); font-size: 14px; }
   .cam-top-actions { display: flex; gap: 8px; }
   .cam-close {
-    background: rgba(255,255,255,0.1); color: #fff; border: 0;
-    padding: 7px 14px; border-radius: 999px; font-size: 13px; cursor: pointer;
+    background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(212,175,55,0.35);
+    padding: 7px 12px; border-radius: 999px; font-size: 13px; cursor: pointer;
   }
   .cam-stage {
     flex: 1; position: relative; overflow: hidden;
     display: flex; align-items: center; justify-content: center; background: #000;
   }
-  #camVideo, #camPhoto {
-    width: 100%; height: 100%; object-fit: cover; display: none;
-  }
+  #camVideo, #camPhoto { width: 100%; height: 100%; object-fit: cover; display: none; }
   #camVideo.mirror { transform: scaleX(-1); }
   #camVideo.active, #camPhoto.active { display: block; }
   .cam-error {
@@ -244,8 +210,7 @@
   .save-hint {
     display: none; padding: 8px 14px; font-size: 12px; line-height: 1.5;
     color: #d9c68f; background: rgba(212,175,55,0.10);
-    border-top: 1px solid rgba(212,175,55,0.18);
-    text-align: center;
+    border-top: 1px solid rgba(212,175,55,0.18); text-align: center;
   }
 
   .cam-bottom {
@@ -254,21 +219,18 @@
   }
   .cam-side-btn {
     background: rgba(255,255,255,0.08); color: #f3e7c4; border: 1px solid rgba(212,175,55,0.28);
-    padding: 10px 14px; border-radius: 14px; font-size: 13px; cursor: pointer; min-width: 78px;
+    padding: 10px 14px; border-radius: 14px; font-size: 13px; cursor: pointer; min-width: 76px;
   }
   .shutter {
     width: 68px; height: 68px; border-radius: 50%; cursor: pointer;
     border: 4px solid var(--gold-light); background: radial-gradient(circle, #fff5d1 0%, var(--gold) 70%);
-    box-shadow: 0 0 22px rgba(212,175,55,0.55); transition: .15s;
+    box-shadow: 0 0 22px rgba(212,175,55,0.55);
   }
-  .shutter:active { transform: scale(0.92); }
   .save-link {
-    display: none; text-decoration: none; text-align: center; cursor: pointer;
+    display: none; text-align: center; cursor: pointer;
     background: linear-gradient(135deg, #f7e08b, var(--gold)); color: #111; border: 0;
     font-weight: 700; padding: 11px 16px; border-radius: 14px; font-size: 13px;
-    box-shadow: 0 6px 18px rgba(212,175,55,0.28);
   }
-  .save-link:active { transform: scale(0.96); }
 
   #toast {
     position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 20px);
@@ -276,8 +238,6 @@
     border: 1px solid rgba(212,175,55,0.45); padding: 11px 20px;
     border-radius: 999px; font-size: 13.5px; z-index: 130;
     opacity: 0; pointer-events: none; transition: .25s; white-space: nowrap;
-    box-shadow: 0 10px 28px rgba(0,0,0,0.55);
-    max-width: 90vw; overflow: hidden; text-overflow: ellipsis;
   }
   #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -347,16 +307,16 @@
       <h3>✦ 选择光线颜色</h3>
       <div class="sub">暖黄 / 冷白 / 自然 / 柔粉，一键切换</div>
       <div class="color-grid">
-        <button class="color-btn active" data-color="#fff5e6" onclick="selectColor('#fff5e6', this)">
+        <button class="color-btn active" onclick="selectColor('#fff5e6', this)">
           <span class="dot" style="background:#fff5e6"></span>暖黄光
         </button>
-        <button class="color-btn" data-color="#ffffff" onclick="selectColor('#ffffff', this)">
+        <button class="color-btn" onclick="selectColor('#ffffff', this)">
           <span class="dot" style="background:#ffffff"></span>冷白光
         </button>
-        <button class="color-btn" data-color="#fff0ce" onclick="selectColor('#fff0ce', this)">
+        <button class="color-btn" onclick="selectColor('#fff0ce', this)">
           <span class="dot" style="background:#fff0ce"></span>自然光
         </button>
-        <button class="color-btn" data-color="#ffd9e8" onclick="selectColor('#ffd9e8', this)">
+        <button class="color-btn" onclick="selectColor('#ffd9e8', this)">
           <span class="dot" style="background:#ffd9e8"></span>柔粉光
         </button>
       </div>
@@ -383,32 +343,32 @@
       <div class="card" onclick="openLight()">
         <div class="card-icon">✦</div>
         <h3>智能双色温补光</h3>
-        <p>根据环境光线调节亮度与冷暖色温，告别脸部暗沉与偏色。点击立即开启。</p>
+        <p>根据环境光线调节亮度与冷暖色温，告别脸部暗沉与偏色。</p>
       </div>
       <div class="card" onclick="openCamera()">
         <div class="card-icon">◈</div>
         <h3>前后置自由拍摄</h3>
-        <p>支持一键切换前置自拍与后置拍摄，实时预览、滤镜渲染与拍照保存。</p>
+        <p>支持一键切换前置自拍与后置拍摄，实时预览与拍照保存。</p>
       </div>
-      <div class="card" onclick="showToast('夜景算法已内置实时预览，可在相机中体验')">
+      <div class="card" onclick="showToast('夜景算法已内置实时预览')">
         <div class="card-icon">◉</div>
         <h3>全场景夜景摄影</h3>
-        <p>多帧降噪与高光压制，夜晚、室内暗光也能稳定拍出清晰人像。</p>
+        <p>多帧降噪与高光压制，夜晚、室内暗光也能稳定出片。</p>
       </div>
-      <div class="card" onclick="showToast('专业参数控制：请在全屏补光与相机滤镜中调节')">
+      <div class="card" onclick="showToast('请在全屏补光与相机滤镜中调节')">
         <div class="card-icon">◇</div>
         <h3>专业光影参数</h3>
-        <p>支持补光色温、亮度与黑金/冷白/柔粉多档滤镜实时切换。</p>
+        <p>支持补光色温、亮度与黑金/冷白/柔粉多档滤镜切换。</p>
       </div>
       <div class="card" onclick="showToast('人像美颜功能将在后续版本升级')">
         <div class="card-icon">❖</div>
         <h3>人像美颜与滤镜</h3>
-        <p>自然肤质优化与立体轮廓塑光，保留真实细节，拍出高定大片感。</p>
+        <p>自然肤质优化与立体轮廓塑光，保留真实细节。</p>
       </div>
       <div class="card" onclick="showToast('AI 写真与作品管理正在开发中')">
         <div class="card-icon">★</div>
         <h3>AI 写真与作品管理</h3>
-        <p>黑金质感、清透日系等多种影棚预设，作品随时预览保存。</p>
+        <p>黑金质感、清透日系等多种影棚预设，随时保存。</p>
       </div>
     </div>
   </section>
@@ -422,9 +382,7 @@
   </section>
 </main>
 
-<footer>
-  © 2025 Flash Selfie · 闪光自拍 · 专业补光与全能摄影
-</footer>
+<footer>© 2025 Flash Selfie · 闪光自拍 · 专业补光与全能摄影</footer>
 
 <div id="lightOverlay">
   <button class="close-light" onclick="closeLight()">关闭 ✕</button>
@@ -448,18 +406,18 @@
     <div id="camError" class="cam-error"></div>
   </div>
   <div class="cam-filters" id="camFilters">
-    <button class="chip active" data-filter="none" onclick="selectFilter('none', this)">原图</button>
-    <button class="chip" data-filter="cool" onclick="selectFilter('cool', this)">冷白光</button>
-    <button class="chip" data-filter="warm" onclick="selectFilter('warm', this)">暖金光</button>
-    <button class="chip" data-filter="gold" onclick="selectFilter('gold', this)">黑金氛围</button>
-    <button class="chip" data-filter="pink" onclick="selectFilter('pink', this)">柔粉人像</button>
+    <button class="chip active" onclick="selectFilter('none', this)">原图</button>
+    <button class="chip" onclick="selectFilter('cool', this)">冷白光</button>
+    <button class="chip" onclick="selectFilter('warm', this)">暖金光</button>
+    <button class="chip" onclick="selectFilter('gold', this)">黑金氛围</button>
+    <button class="chip" onclick="selectFilter('pink', this)">柔粉人像</button>
   </div>
   <div id="saveHint" class="save-hint">
-    网页受浏览器安全限制，无法保证静默直接写入系统相册：点击「保存到手机」将优先调起系统分享（可选择相册/微信）；若浏览器不支持分享，会自动下载，也可长按照片保存。
+    网页受浏览器限制，点击「保存到手机」将优先调起系统分享（可选相册/微信）；不支持分享时会自动下载，也可长按照片保存。
   </div>
   <div class="cam-bottom">
     <button class="cam-side-btn" id="retakeBtn" style="display:none" onclick="retakePhoto()">重拍</button>
-    <button class="shutter" id="shutterBtn" onclick="takePhoto()" aria-label="拍照"></button>
+    <button class="shutter" id="shutterBtn" onclick="takePhoto()"></button>
     <button class="save-link" id="saveBtn" onclick="saveToPhone()">保存到手机</button>
     <button class="cam-side-btn" id="toggleLightBtn" onclick="toggleLightInCam()">开补光</button>
   </div>
@@ -502,7 +460,7 @@
     t.textContent = msg;
     t.classList.add('show');
     clearTimeout(window.__toastTimer);
-    window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+    window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
   }
 
   function selectColor(c, btn) {
@@ -525,17 +483,13 @@
       overlay.style.background = state.color;
       overlay.style.opacity = Math.max(0.35, state.level / 100);
     }
-
     const screen = document.getElementById('phoneScreen');
     const glow = document.getElementById('phoneGlow');
     const ring = document.getElementById('ringLight');
     const levelText = document.getElementById('screenLevelText');
-
     if (levelText) levelText.textContent = '亮度 ' + state.level + '%';
     if (screen) {
-      const alpha = (0.25 + state.level / 140).toFixed(2);
       screen.style.background = `radial-gradient(circle at 50% 36%, ${state.color}, #0b0b0b 72%)`;
-      screen.style.boxShadow = `inset 0 0 ${20 + state.level / 2}px rgba(255,255,255,${alpha * 0.35})`;
     }
     if (glow) {
       glow.style.background = `radial-gradient(circle, ${hexToRgba(state.color, 0.34)}, transparent 68%)`;
@@ -550,21 +504,15 @@
     const h = hex.replace('#', '');
     const full = h.length === 3 ? h.split('').map(x => x + x).join('') : h;
     const num = parseInt(full, 16);
-    const r = (num >> 16) & 255;
-    const g = (num >> 8) & 255;
-    const b = num & 255;
-    return `rgba(${r},${g},${b},${alpha})`;
+    return `rgba(${(num >> 16) & 255},${(num >> 8) & 255},${num & 255},${alpha})`;
   }
 
   function openLight() {
-    const overlay = document.getElementById('lightOverlay');
-    overlay.style.display = 'flex';
+    document.getElementById('lightOverlay').style.display = 'flex';
     updatePreview();
   }
-
   function closeLight() {
     document.getElementById('lightOverlay').style.display = 'none';
-    state.lightInCam = false;
   }
 
   function revokePhotoURL() {
@@ -574,58 +522,108 @@
     }
   }
 
+  function stopStream() {
+    if (state.stream) {
+      state.stream.getTracks().forEach(t => t.stop());
+      state.stream = null;
+    }
+  }
+
+  async function startCameraStream() {
+    const video = document.getElementById('camVideo');
+    const errBox = document.getElementById('camError');
+    const desired = state.facingMode;
+
+    stopStream();
+    errBox.style.display = 'none';
+    video.classList.add('active');
+
+    let stream = null;
+
+    // 1. 强制指定后置/前置摄像头
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { exact: desired } }
+      });
+    } catch (e1) {
+      // 2. 退回 ideal 模式
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: false,
+          video: { facingMode: { ideal: desired } }
+        });
+      } catch (e2) {
+        // 3. 最后尝试通过设备列表找后置/前置
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const cams = devices.filter(d => d.kind === 'videoinput');
+          let target = cams[0];
+          if (desired === 'environment') {
+            target = cams.find(c => /back|rear|environment|后/i.test(c.label)) || cams[cams.length - 1];
+          } else {
+            target = cams.find(c => /front|user|前/i.test(c.label)) || cams[0];
+          }
+          if (target) {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: false,
+              video: { deviceId: { exact: target.deviceId } }
+            });
+          }
+        } catch (e3) {}
+      }
+    }
+
+    if (!stream) {
+      video.classList.remove('active');
+      errBox.style.display = 'block';
+      errBox.innerHTML = '无法打开摄像头<br><small>请允许摄像头权限，或使用手机自带浏览器打开。</small>';
+      return;
+    }
+
+    state.stream = stream;
+    video.srcObject = stream;
+    video.classList.toggle('mirror', desired === 'user');
+    video.style.filter = state.filterCSS;
+    await video.play().catch(() => {});
+  }
+
   async function openCamera() {
     const modal = document.getElementById('cameraModal');
-    const video = document.getElementById('camVideo');
     const photo = document.getElementById('camPhoto');
-    const errBox = document.getElementById('camError');
     const saveBtn = document.getElementById('saveBtn');
     const saveHint = document.getElementById('saveHint');
     const retakeBtn = document.getElementById('retakeBtn');
     const shutterBtn = document.getElementById('shutterBtn');
 
     modal.style.display = 'flex';
-    photo.classList.remove('active');
     photo.style.display = 'none';
+    photo.classList.remove('active');
     saveBtn.style.display = 'none';
     saveHint.style.display = 'none';
     retakeBtn.style.display = 'none';
     shutterBtn.style.display = 'inline-block';
-    errBox.style.display = 'none';
-    video.classList.add('active');
 
-    video.classList.toggle('mirror', state.facingMode === 'user');
-    video.style.filter = state.filterCSS;
-
-    try {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        throw new Error('当前浏览器不支持摄像头调用');
-      }
-      if (state.stream) {
-        state.stream.getTracks().forEach(t => t.stop());
-      }
-      state.stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: { ideal: state.facingMode },
-          width: { ideal: 1080 },
-          height: { ideal: 1440 }
-        },
-        audio: false
-      });
-      video.srcObject = state.stream;
-      video.style.filter = state.filterCSS;
-      await video.play().catch(() => {});
-    } catch (err) {
-      video.classList.remove('active');
-      errBox.style.display = 'block';
-      errBox.innerHTML = '无法打开摄像头<br><small>请确认已允许浏览器摄像头权限，或使用系统浏览器打开本站（HTTPS 已开启）。</small>';
-    }
+    await startCameraStream();
   }
 
   async function switchCamera() {
     state.facingMode = state.facingMode === 'user' ? 'environment' : 'user';
+    const photo = document.getElementById('camPhoto');
+    const saveBtn = document.getElementById('saveBtn');
+    const saveHint = document.getElementById('saveHint');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const shutterBtn = document.getElementById('shutterBtn');
+
+    photo.style.display = 'none';
+    photo.classList.remove('active');
+    saveBtn.style.display = 'none';
+    saveHint.style.display = 'none';
+    retakeBtn.style.display = 'none';
+    shutterBtn.style.display = 'inline-block';
+
     showToast(state.facingMode === 'user' ? '已切换：前置自拍' : '已切换：后置拍摄');
-    await openCamera();
+    await startCameraStream();
   }
 
   function selectFilter(key, btn) {
@@ -640,73 +638,41 @@
   function applyCanvasFilter(ctx, w, h, key) {
     const p = filterParams[key];
     if (!p) return;
-
     const imgData = ctx.getImageData(0, 0, w, h);
     const data = imgData.data;
-
     const rad = (p.hue || 0) * Math.PI / 180;
-    const cosA = Math.cos(rad);
-    const sinA = Math.sin(rad);
+    const cosA = Math.cos(rad), sinA = Math.sin(rad);
     const hasHue = Math.abs(p.hue || 0) > 0.001;
-
     const hm = [
-      0.213 + cosA * 0.787 - sinA * 0.213,
-      0.715 - cosA * 0.715 - sinA * 0.715,
-      0.072 - cosA * 0.072 + sinA * 0.928,
-      0.213 - cosA * 0.213 + sinA * 0.143,
-      0.715 + cosA * 0.285 + sinA * 0.140,
-      0.072 - cosA * 0.072 - sinA * 0.283,
-      0.213 - cosA * 0.213 - sinA * 0.787,
-      0.715 - cosA * 0.715 + sinA * 0.715,
-      0.072 + cosA * 0.928 + sinA * 0.072
+      0.213 + cosA * 0.787 - sinA * 0.213, 0.715 - cosA * 0.715 - sinA * 0.715, 0.072 - cosA * 0.072 + sinA * 0.928,
+      0.213 - cosA * 0.213 + sinA * 0.143, 0.715 + cosA * 0.285 + sinA * 0.140, 0.072 - cosA * 0.072 - sinA * 0.283,
+      0.213 - cosA * 0.213 - sinA * 0.787, 0.715 - cosA * 0.715 + sinA * 0.715, 0.072 + cosA * 0.928 + sinA * 0.072
     ];
-
-    const br = p.brightness ?? 1;
-    const ct = p.contrast ?? 1;
-    const sat = p.saturation ?? 1;
-    const sep = p.sepia ?? 0;
-
+    const br = p.brightness ?? 1, ct = p.contrast ?? 1, sat = p.saturation ?? 1, sep = p.sepia ?? 0;
     for (let i = 0; i < data.length; i += 4) {
-      let r = data[i];
-      let g = data[i + 1];
-      let b = data[i + 2];
-
+      let r = data[i], g = data[i+1], b = data[i+2];
       if (hasHue) {
-        const nr = hm[0] * r + hm[1] * g + hm[2] * b;
-        const ng = hm[3] * r + hm[4] * g + hm[5] * b;
-        const nb = hm[6] * r + hm[7] * g + hm[8] * b;
+        const nr = hm[0]*r + hm[1]*g + hm[2]*b;
+        const ng = hm[3]*r + hm[4]*g + hm[5]*b;
+        const nb = hm[6]*r + hm[7]*g + hm[8]*b;
         r = nr; g = ng; b = nb;
       }
-
       if (sat !== 1) {
-        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        r = luma + (r - luma) * sat;
-        g = luma + (g - luma) * sat;
-        b = luma + (b - luma) * sat;
+        const luma = 0.2126*r + 0.7152*g + 0.0722*b;
+        r = luma + (r - luma)*sat; g = luma + (g - luma)*sat; b = luma + (b - luma)*sat;
       }
-
       if (sep > 0) {
-        const sr = 0.393 * r + 0.769 * g + 0.189 * b;
-        const sg = 0.349 * r + 0.686 * g + 0.168 * b;
-        const sb = 0.272 * r + 0.534 * g + 0.131 * b;
-        r = r * (1 - sep) + sr * sep;
-        g = g * (1 - sep) + sg * sep;
-        b = b * (1 - sep) + sb * sep;
+        const sr = 0.393*r + 0.769*g + 0.189*b;
+        const sg = 0.349*r + 0.686*g + 0.168*b;
+        const sb = 0.272*r + 0.534*g + 0.131*b;
+        r = r*(1-sep) + sr*sep; g = g*(1-sep) + sg*sep; b = b*(1-sep) + sb*sep;
       }
-
-      if (br !== 1) { r *= br; g *= br; b *= br; }
-
-      if (ct !== 1) {
-        r = (r - 128) * ct + 128;
-        g = (g - 128) * ct + 128;
-        b = (b - 128) * ct + 128;
-      }
-
+      r *= br; g *= br; b *= br;
+      r = (r - 128)*ct + 128; g = (g - 128)*ct + 128; b = (b - 128)*ct + 128;
       data[i] = r < 0 ? 0 : r > 255 ? 255 : r;
-      data[i + 1] = g < 0 ? 0 : g > 255 ? 255 : g;
-      data[i + 2] = b < 0 ? 0 : b > 255 ? 255 : b;
+      data[i+1] = g < 0 ? 0 : g > 255 ? 255 : g;
+      data[i+2] = b < 0 ? 0 : b > 255 ? 255 : b;
     }
-
     ctx.putImageData(imgData, 0, 0);
   }
 
@@ -719,10 +685,8 @@
     const shutterBtn = document.getElementById('shutterBtn');
 
     revokePhotoURL();
-
     state.photoBlob = blob;
-    const filename = 'flash-selfie-' + Date.now() + '.jpg';
-    state.photoFile = new File([blob], filename, { type: 'image/jpeg' });
+    state.photoFile = new File([blob], 'flash-selfie-' + Date.now() + '.jpg', { type: 'image/jpeg' });
     state.photoObjectURL = URL.createObjectURL(blob);
 
     photo.src = state.photoObjectURL;
@@ -738,12 +702,10 @@
 
   function takePhoto() {
     const video = document.getElementById('camVideo');
-
     if (!video.videoWidth || !video.videoHeight) {
-      showToast('摄像头画面尚未就绪，请稍候');
+      showToast('画面还没准备好，请稍候');
       return;
     }
-
     const canvas = document.createElement('canvas');
     canvas.width = video.videoWidth;
     canvas.height = video.videoHeight;
@@ -760,10 +722,7 @@
     applyCanvasFilter(ctx, canvas.width, canvas.height, state.filterKey);
 
     canvas.toBlob((blob) => {
-      if (!blob) {
-        showToast('照片生成失败，请重试');
-        return;
-      }
+      if (!blob) { showToast('拍照失败，请重试'); return; }
       setCapturedPhoto(blob);
     }, 'image/jpeg', 0.92);
   }
@@ -771,81 +730,52 @@
   function retakePhoto() {
     const video = document.getElementById('camVideo');
     const photo = document.getElementById('camPhoto');
-    const saveBtn = document.getElementById('saveBtn');
-    const saveHint = document.getElementById('saveHint');
-    const retakeBtn = document.getElementById('retakeBtn');
-    const shutterBtn = document.getElementById('shutterBtn');
-
+    document.getElementById('saveBtn').style.display = 'none';
+    document.getElementById('saveHint').style.display = 'none';
+    document.getElementById('retakeBtn').style.display = 'none';
+    document.getElementById('shutterBtn').style.display = 'inline-block';
     photo.style.display = 'none';
     photo.classList.remove('active');
     video.classList.add('active');
-    saveBtn.style.display = 'none';
-    saveHint.style.display = 'none';
-    retakeBtn.style.display = 'none';
-    shutterBtn.style.display = 'inline-block';
   }
 
   async function saveToPhone() {
-    if (!state.photoBlob || !state.photoFile) {
-      showToast('请先拍摄照片');
-      return;
-    }
-
+    if (!state.photoBlob || !state.photoFile) return;
     const file = state.photoFile;
-
     if (navigator.share && navigator.canShare) {
       try {
         if (navigator.canShare({ files: [file] })) {
-          await navigator.share({
-            files: [file],
-            title: '闪光自拍',
-            text: '我的闪光自拍'
-          });
-          showToast('已调起系统分享，可选择保存到相册或发送给朋友');
+          await navigator.share({ files: [file], title: '闪光自拍', text: '我的闪光自拍' });
           return;
         }
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
-
     try {
       const a = document.createElement('a');
       a.href = state.photoObjectURL;
-      a.download = state.photoFile.name || 'flash-selfie.jpg';
+      a.download = state.photoFile.name;
       document.body.appendChild(a);
       a.click();
       document.body.removeChild(a);
-      showToast('浏览器不支持文件分享，已开始下载；也可长按照片保存');
-    } catch (err) {
-      showToast('当前浏览器限制下载，请长按画面中的照片保存');
+      showToast('已开始下载，也可长按照片保存');
+    } catch (e) {
+      showToast('请长按画面中的照片保存');
     }
   }
 
   function closeCamera() {
-    const modal = document.getElementById('cameraModal');
-    const video = document.getElementById('camVideo');
-    const saveBtn = document.getElementById('saveBtn');
-    const saveHint = document.getElementById('saveHint');
-    const retakeBtn = document.getElementById('retakeBtn');
-    const shutterBtn = document.getElementById('shutterBtn');
-
-    modal.style.display = 'none';
-    if (state.stream) {
-      state.stream.getTracks().forEach(t => t.stop());
-      state.stream = null;
-    }
-    video.srcObject = null;
-
-    saveBtn.style.display = 'none';
-    saveHint.style.display = 'none';
-    retakeBtn.style.display = 'none';
-    shutterBtn.style.display = 'inline-block';
-
+    document.getElementById('cameraModal').style.display = 'none';
+    stopStream();
+    document.getElementById('camVideo').srcObject = null;
+    document.getElementById('saveBtn').style.display = 'none';
+    document.getElementById('saveHint').style.display = 'none';
+    document.getElementById('retakeBtn').style.display = 'none';
+    document.getElementById('shutterBtn').style.display = 'inline-block';
     state.lightInCam = false;
     document.getElementById('toggleLightBtn').textContent = '开补光';
-    modal.style.background = '#050505';
-    document.body.style.background = '';
+    document.getElementById('cameraModal').style.background = '#050505';
     revokePhotoURL();
   }
 
